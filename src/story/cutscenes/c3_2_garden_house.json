@@ -1,0 +1,119 @@
+{
+  "id": "C3_2",
+  "title": "The Garden House",
+  "chapterTitle": "House 2",
+  "description": "A slow golden-hour push through the flower garden. Every blossom faces the house, a wind chime rings, a framed recital poster hangs beside the porch, and a faint music box tune stops suddenly.",
+  "durationSec": 20.0,
+  "scene": "outdoor",
+  "letterbox": true,
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [-1.2, 1.45, -12.4],
+      "lookAt": [-1.2, 1.85, -17.95],
+      "fov": 52,
+      "ease": "easeOut",
+      "splineId": "garden_push"
+    },
+    {
+      "t": 5.5,
+      "pos": [-1.05, 1.15, -15.3],
+      "lookAt": [2.2, 0.85, -17.4],
+      "fov": 48,
+      "ease": "easeInOut",
+      "splineId": "garden_push"
+    },
+    {
+      "t": 10.5,
+      "pos": [-1.6, 1.85, -15.9],
+      "lookAt": [-1.98, 2.35, -17.25],
+      "fov": 44,
+      "ease": "easeInOut",
+      "splineId": "garden_push"
+    },
+    {
+      "t": 14.8,
+      "pos": [0.85, 1.54, -16.5],
+      "lookAt": [0.85, 1.54, -17.92],
+      "fov": 38,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 19.6,
+      "pos": [-1.02, 1.38, -16.1],
+      "lookAt": [-1.02, 1.28, -17.95],
+      "fov": 56,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [],
+  "subtitles": [
+    {
+      "id": "c3_2_ren_1",
+      "t": 13.8,
+      "duration": 4.8,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "It's so tidy... like someone is still taking care of it.",
+      "innerVoice": true
+    }
+  ],
+  "audioCues": [
+    { "t": 0.2, "musicLayer": "exploration", "sfx": "gate_creak", "volume": 0.72 },
+    { "t": 6.4, "sfx": "wind_chime", "volume": 0.88 },
+    { "t": 11.2, "sfx": "music_box_stop", "volume": 0.92 },
+    { "t": 13.6, "musicLayer": "silence" },
+    { "t": 16.5, "musicLayer": "tension" }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#1a1410" },
+    { "t": 1.3, "alpha": 0.0, "color": "#1a1410" },
+    { "t": 18.4, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 19.6, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 20.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "dusk",
+      "skyBottom": "#f4b97c",
+      "fogColor": "#e7b084",
+      "sunColor": "#ffbb6e",
+      "sunIntensity": 1.35,
+      "ambientIntensity": 0.62
+    },
+    {
+      "t": 14.0,
+      "phase": "dusk",
+      "skyBottom": "#e5966a",
+      "fogColor": "#d28c74",
+      "sunColor": "#f49758",
+      "sunIntensity": 1.05,
+      "ambientIntensity": 0.48
+    },
+    {
+      "t": 20.0,
+      "phase": "dusk",
+      "skyBottom": "#8f7d99",
+      "fogColor": "#7f728b",
+      "sunColor": "#d68c65",
+      "sunIntensity": 0.72,
+      "ambientIntensity": 0.36
+    }
+  ],
+  "titleCards": [
+    {
+      "t": 15.8,
+      "duration": 3.4,
+      "eyebrow": "Chapter 3 · House 2",
+      "title": "The Garden House",
+      "subtitle": "Find the parts (0/4)",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 19.4, "kind": "set_flag", "flag": "entered_house2" },
+    { "t": 19.4, "kind": "set_objective", "objective": "Find the parts (0/4)" }
+  ]
+}

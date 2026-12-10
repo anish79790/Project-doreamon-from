@@ -1,0 +1,510 @@
+# NOTES / CHANGELOG
+
+<!-- Add a new entry after every task using the template below -->
+
+## 2026-12-08 — Task 1: Feel Pass (Movement, Lighting, Procedural Audio, Interactions, Post-FX, Dev Panel)
+- **Date:** 2026-12-08
+- **What changed:**
+  - Centralized all feel, camera, speed, stamina, lighting, noise radius, and quality tier numbers in `src/config/gameConfig.ts`, placeholder naming in `src/config/names.ts`, and a shared event bus (`noise`, `pickup`, `interact`, `caught`, `timeChange`, `cutscene`) in `src/systems/eventBus.ts`.
+  - **Player & Camera:** Eye height `1.35 m` (crouch `0.90 m` with `C` key + touch Crouch button + Toggle/Hold setting), capsule radius `0.25 m`, near plane `0.03`, FOV `65–100` slider with smooth `0.4 s` `+10°` indoor blend and `+5°` sprint kick, Game Bible speeds (`walk 2.2`, `run 4.2`, `crouch 1.1`), `6 s` stamina / `8 s` recharge, landing dip, subtle head-bob toggle, FP wall-clip guard, and widened tight 1F/2F doorways (`>= 1.0 m` clear width) with smooth continuous stairs.
+  - **Interior Lighting & Flashlight:** Lowered indoor ambient (`0.28` day / `0.23` dusk / `0.18` night), added 7 physical wall light switches near room doors (`E` toggles lamp emissive shade + radial floor light-pool decal + click sound + `3 m` noise), quality-capped active real `PointLight`s (`Low 2 / Med 3 / High 4`), additive window light shafts with 52 drifting dust motes on High only, time-of-day window & exterior warm night glow, and hold-`F` / touch-Torch `SpotLight` (`28°`, `14 m`, soft edge, High-only shadows, flicker hook).
+  - **Procedural Web Audio:** Built `ProceduralAudioEngine` with zero external files, auto-unlock on first user gesture, 4 buses (`master`, `sfx`, `ambience`, `music` with Settings sliders), surface-tagged distance-traveled footsteps (`wood`, `tatami`, `tile`, `concrete`, `grass`, `stairs`, `±8%` pitch jitter), sliding/hinge door & switch SFX, outdoor wind/birds/crickets/distant train + crossing bell, indoor room tone/living clock tick/3D `PannerNode` fridge hum, generated-impulse indoor `ConvolverNode` reverb (off on Low), and `playSfx()` emitting `noise` events with Game Bible radii.
+  - **Interaction Feedback, Post-Processing & Dev Panel:** Added generic `Interactable` with `2 m` look-at targeting, pulsing rim-outline highlight, bottom-center Hand prompt, crosshair growth, and `10 ms` mobile haptics; custom lightweight single-pass post-processor (vignette `0.35`, film grain `0.04`, subtle emissive bloom, day/dusk/night color grade, bypassed on Low); Dev panel telemetry (FPS, Indoor/Outdoor, active lights, audio bus levels, Noise Rings visualizer toggle, Interactables debug toggle, Day/Dusk/Night switcher); fixed hint strip to avoid compass overlap and auto-hide after `10 s`.
+  - **Self-check:** Headless capsule walkthrough (`0.25 m` radius) confirmed clean traversal through Genkan, Parlor door, Living fusuma, Toilet/Bath/Wash doors, continuous 1F→2F staircase ramp (`y=0.25 -> 3.35`), and 2F bedroom door with zero doorway snags; verified 7 room switches, quality light caps (`High 4 / Med 3 / Low 2`), and exact Game Bible noise radii (`crouch 2 m`, `walk 5 m`, `run 11 m`, `hinge 5 m`, `sliding 6 m`, `switch 3 m`).
+- **Files touched:**
+  - `src/config/gameConfig.ts` (new)
+  - `src/config/names.ts` (new)
+  - `src/systems/eventBus.ts` (new)
+  - `src/systems/interactable.ts` (new)
+  - `src/systems/audioEngine.ts` (new)
+  - `src/systems/noiseRingVisualizer.ts` (new)
+  - `src/systems/postProcess.ts` (new)
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaHouseSystem.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/components/SettingsModal.tsx`
+  - `src/components/PubgTouchOverlay.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - Desktop shortcuts for Free-Fly and Cutaway moved from `F`/`C` to `G`/`K` (still accessible from the Dev menu) so `C` maps to Crouch and `F` maps to Hold Flashlight as specified.
+  - Headless Node verification cannot measure live Android GPU FPS directly; live FPS is now displayed in the Dev panel for on-device profiling.
+
+## 2026-12-08 — Task 2: Fixes from Task 1 + Core Loop (Day/Dusk/Night, Hub, Parts, Saves)
+- **Date:** 2026-12-08
+- **What changed:**
+  - **A1. Wall-Mounted Light Switches:** Replaced floating switch coordinates with structured `{ roomId, wallId, position, normal }` definitions in `NOBITA_WALL_SWITCH_CONFIGS` (`src/config/gameConfig.ts`) covering all 11 rooms/halls/stairs in Nobita's House (Genkan, 1F Hall, Stairs Bottom, Parlor, Tatami Living, Kitchen, Toilet, Bath, Washroom, Stairs Top, 2F Nobita's Room), mounted flush `0.01 m` off wall surfaces, `1.2 m` above floor, `0.15 m` from door frames, rotated to wall normals. Added startup raycast validation (`validateAndSnapSwitches()`) that snaps and logs any switch >`0.05 m` from a wall, plus a Dev **"Validate Switches"** button listing every switch with `OK`/`SNAPPED`/`FAILED`.
+  - **A2. Torch Toggle Fix:** Defaulted flashlight to **Toggle** mode (`torchMode: 'toggle' | 'hold'` added to Settings and persisted in `localStorage`). Single tap on `F` (`keydown` with `!e.repeat`) or mobile `LIGHT` button (`pointerdown` only; never turns off on `pointerup`/`pointercancel` in Toggle mode) flips torch state with click SFX and persists across Pause/Settings menus.
+  - **B. Game State Machine, Clock & HUD:** Implemented `GameLoopManager` (`MainMenu`, `Hub`, `Day`, `Dusk`, `Night`, `Caught`, `DaySummary`, `Paused`) with `DAY_LENGTH = 600 s`, dusk in last `60 s` (procedural dusk bell + orange edge pulse), night `120 s`, emissive-only lit windows & street lamps at Dusk/Night (zero real lights), C1 station arrival intro overlay (`cutscene` event hook `"C1"`), and non-overlapping landscape HUD (top-center clock/phase, objective text, parts counter, repair progress, compass waypoint + distance in meters, bottom-center stamina bar). Added Dev controls for time speed (`x1`, `x5`, `x20`), `Skip to Dusk`, `Skip to Night`, `Teleport Hub`, `Give Part`, `Validate Switches`, and `Reset Save`.
+  - **C. Urayama Hill Shrine Hub:** Added safe-zone volume (`radius 11 m`) around Urayama Shrine, composite 3D **Signal Repair Machine** (3 animated part slots + 6-stage LED strip, `"Attach parts"` interaction when carrying parts with chime & slot animation), composite 3D **Shrine Keeper** NPC with reusable typewriter **DialogueBox** (4 placeholder lines, tap to continue, Skip button), and persisted first-time tutorial toasts (`move`, `sprint`, `crouch`, `interact`, `torch`, `switch`).
+  - **D. Houses 1–6 & Hiding Drawers:** Defined `HOUSES` config for Houses 1–6 (House 1 unlocked with 3 glowing collectible gadget parts inside animated 2F desk drawer, 2F oshiire lower drawer, and 1F living sideboard drawer; Houses 2–6 locked stubs showing `"Not now"` with locked door SFX). Added pulsing target house & Urayama Hub markers on `TsukimidaiMinimap` and thin waypoint pin + distance on `CompassBar`.
+  - **E. Night Rules & Caught Loop:** Outside hub at Night triggers `120 s` countdown, heavier vignette ramp (`0.35 -> 0.78`), quiet sub-drone, and urgency-scaled heartbeat. Timer expiry outside hub triggers **CAUGHT** (red flash + fade), clears carried parts, resets unattached house parts/drawers, increments Day, and respawns at Hub while preserving delivered repair stages. Reaching Hub safely or completing House 1 opens **DaySummaryModal** and unlocks the next day (`House 2` marked `"More to come"`).
+  - **F. Autosave & Menus:** Added `localStorage` (`try/catch`) save system (`src/systems/saveSystem.ts`), Start Menu **Continue** / **New Game** (with in-app overwrite confirmation modal), and Pause Menu **Restart Day**.
+  - **Self-check:** Headless 3D raycast test confirmed all **11/11 wall switches `OK`** at exact `0.01 m` wall offset (`0 SNAPPED`, `0 FAILED`), all 3 hiding drawers active, full Day 1 collect-3-parts → attach → Repair `1/6` → DaySummary → Day 2 → save reload → `x20` Night Caught → Day 3 Hub respawn (with carried parts cleared and delivered repair kept) verified cleanly, and TypeScript `lint` + Vite `build` pass with zero errors.
+- **Files touched:**
+  - `src/config/gameConfig.ts`
+  - `src/config/names.ts`
+  - `src/systems/eventBus.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/postProcess.ts`
+  - `src/systems/saveSystem.ts` (new)
+  - `src/systems/gameLoopManager.ts` (new)
+  - `src/tsukimidai/landmarks/hubShrineProps.ts` (new)
+  - `src/tsukimidai/materials.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/components/DialogueBox.tsx` (new)
+  - `src/components/DaySummaryModal.tsx` (new)
+  - `src/components/SettingsModal.tsx`
+  - `src/components/PubgTouchOverlay.tsx`
+  - `src/components/StartMenu.tsx`
+  - `src/components/PauseMenu.tsx`
+  - `src/components/CompassBar.tsx`
+  - `src/components/TsukimidaiMinimap.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - Houses 2–6 are intentionally locked chapter stubs (`"Not now"` / `"More to come"`) pending future tasks.
+  - Night threat currently uses the `120 s` darkness countdown + audio/vignette tension; active creatures arrive in Task 3.
+
+## 2026-12-08 — Task 2B: Scale, Layout and Hill Rebuild
+- **Date:** 2026-12-08
+- **What changed:**
+  - **A. Indoor Player Scale:** Added `INDOOR_PLAYER_SCALE = 0.75` to `src/config/gameConfig.ts` with a live Dev slider (`0.55–1.00`). Inside any enterable building, smoothly blends over `0.4 s` across doorways to scaled eye height (`1.35 * scale` stand / `0.90 * scale` crouch), capsule radius (`0.25 * scale`), move speeds (`×0.85`), camera near plane (`0.02`), indoor FOV (`85` base), interaction reach (`1.8 m`), while keeping step-up at `0.30 m` so stairs stay effortlessly climbable. Outdoor player/camera numbers are unchanged.
+  - **B. Nobita's House Layout Rework, Rear Annex & 0.1 m Walkable Grid:**
+    - Added **Rear Annex** behind Nobita's House (`x 0–7.4, z 7.5–10.7` interior / matching exterior lean-to roof, wall finish, awning, and working back garden door `nobita_back_exit_door`), containing a `1.0 m` east-west corridor with garden exit door, Toilet (`1.4×2.2 m`), Washroom (`2.6×2.2 m` with sink, washer, laundry basket), and Bathroom (`3.4×2.2 m` with tub and wash area). Moved `landmark_nobita_shed` to `(40.8, 0, 5.0)` clear of the annex footprint without moving the house front facade.
+    - Removed the old kitchen/living partition to create a single **Open-Plan Dining-Kitchen-Living** (`7.4×3.86 m`) with clear central circulation, updated staircase placement to the east wing (`INTERIOR_STORAGE_KEY = 'nobita_interior_layout_v2'`), and mounted **12/12 flush wall switches** (`0.01 m` wall offset).
+    - Built `BuildingNavGrid` (`src/systems/navGrid.ts`) with `0.1 m` capsule-aware walkable cells, Euclidean clearance map, max-min bottleneck reachability audit, doorway clear-span audit, A* pathfinder, Dev **"Show walkable grid"** green/red instanced overlay, and Dev **"Audit layout"** report overlay.
+  - **C. Urayama Hill Rebuild:** Replaced the legacy dome with `UrayamaHillSystem` (`src/tsukimidai/landmarks/urayamaHill.ts`) centered at `(-2.0, -68.2)`, `45 m` tall, `30.2 m` base radius inside the preserved `31.0–34.6 m` river moat ring and south/east bridges. Precomputed a `161×161` bilinear height + trail-distance field with sculpted ridges/gullies, `±1.2 m` fbm bumps, vertex-color grass/dirt/rock/moss transitions, and a `32°` off-trail slope contour-slide limiter. Built a `403.3 m` (`3.95`-turn clockwise) `2.4 m`-wide spiral trail (`~3m 03s` walk at `2.2 m/s`) featuring 8 stone stair sections (`12–24` steps + wooden handrails), edge stones, log-steps, drop-off fences, lanterns every `12 m`, distance sign boards, 3 sequential `5 m` foot red torii gates, Mid Shrine (`20 m`), 2 rest stops (bench, lantern, vending machine), 2 town-facing viewpoints with railings, 2 secret nooks off narrow dirt side paths, and a `14 m` Summit plateau (`45 m`) crowned by a giant ancient tree (`3.2 m` trunk, `28 m` tall, `22 m` canopy, shimenawa rope + shide paper streamers, stone altar). Populated with `3500` instanced trees (`1200` on Low, trunk colliders, wind-sway vertex shader on Med/High, `80 m` billboard LOD, `0` trees blocking trail), `6000` undergrowth ferns/bushes/rocks/logs, mountain mist layers, High-only canopy god-rays, Med/High night fireflies, altitude-scaled wind + daytime cicadas / nighttime owl audio, and Dev **"Hill Climb Timer"** (auto-start at foot torii, auto-stop on summit).
+  - **D. Hub Move to Shrine 1 Plateau:** Moved the Hub safe zone (`radius 14 m`) to the flat `8.0 m` Shrine 1 plateau at `(6.2, -45.2)` with Repair Machine, Shrine Keeper NPC, and entrance torii at the top of the foot approach stairs; expanded `TsukimidaiMinimap` north bounds (`minZ = -108`) to frame the full hill and updated the Hub safe-zone ring.
+  - **E. Self-check & Audit:** Headless verification confirmed Nobita's House **PASS: 10/10 rooms reachable (`>=0.90 m` min passage), 8/8 doorways `>=1.00 m` clear width, 12/12 wall switches `OK`**, `landmark_nobita_shed` clear of Rear Annex, Urayama trail **`403.3 m` (`3.95` turns, `6.4°` avg grade, `183 s` walk time)**, Hub plateau exact `8.00 m` (`0.0°` slope), Mid Shrine `20.0 m`, Summit `45.00 m` (`0.0°` slope), **`3500` trees (`1200` Low) with `0` blocking the trail**.
+- **Files touched:**
+  - `src/config/gameConfig.ts`
+  - `src/systems/navGrid.ts` (new)
+  - `src/systems/audioEngine.ts`
+  - `src/tsukimidai/config.ts`
+  - `src/tsukimidai/builders/outerSuburb.ts`
+  - `src/tsukimidai/editor/defaultLayout.ts`
+  - `src/tsukimidai/nobitaHouse/interiorEditorTypes.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaHouseSystem.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/landmarks/urayamaHill.ts` (new)
+  - `src/tsukimidai/landmarks/schoolAndUrayama.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/components/TsukimidaiMinimap.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - Interior editor storage key bumped to `nobita_interior_layout_v2` so older saved layouts from the pre-annex floorplan do not place furniture inside the reworked open-plan / Rear Annex walls.
+  - Saved world layouts edited prior to Task 2B may retain the old shed/shrine coordinates until Reset Layout is used in the Map Editor.
+
+## 2026-12-08 — Visual Craftsmanship Overhaul: Canonical Nobita House Interior & Doraemon Urayama Hill
+- **Date:** 2026-12-08
+- **What changed:**
+  - **Generated Anime Textures:** Generated 6 high-resolution Doraemon / Studio Ghibli style textures (`nobita_tatami_tex`, `nobita_wood_plank_tex`, `nobita_bath_tile_tex`, `nobita_plaster_wall_tex`, `nobita_painting_art`, and `urayama_meadow_tex`) and wired them into `NobitaTextureLibrary` and `UrayamaHillSystem` with bump mapping and headless-safe guards.
+  - **Blender-Grade Sculpted House Props (`detailedProps.ts`):** Replaced boxy fixtures across Nobita's House with sculpted `LatheGeometry`, beveled `ExtrudeGeometry`, curved `TubeGeometry`, and clearcoat `MeshPhysicalMaterial` builds: contoured porcelain toilet commode (Lathe bowl, clear water, oval beveled seat & propped lid, Japanese hand-wash cistern + tiny faucet, chrome flush lever, braided supply pipe, walkable mat & TP holder), hollow recessed Ofuro soaking tub (inner sitting ledge, chrome filler, shimmering water, slatted hinoki cover, rubber duck, walkable hinoki duckboard), bathroom chrome thermostatic mixer + flexible shower hose + bath stool + wash bucket, porcelain vanity, clear-lid washing machine with stainless drum, woven rattan laundry basket, canonical 1F Tatami Living Room sideboard (frosted glass doors, tea caddy, blue sake jug, animated Part #3 drawer, vase with flowers), square wall clock on center timber `hashira` post, framed wildflower painting, hanging fabric wall pocket organizer, slate TV cabinet, low chabudai + plump tufted purple/blue zabuton cushions, hallway telephone stand & green wall calendar, retro fridge, hollow recessed kitchen sink + kettle, gas stove + soup pot, and 2F Nobita articulated blue desk lamp, 5-star swivel chair, and hollow trash bin.
+  - **Canonical 1F Room Framing:** Split 1F open-plan into honey-oak Kitchen-Dining (W) and woven Tatami Family Living Zone (E) with timber `shikii` threshold, sage plaster feature cladding, exposed `hashira` posts, `nageshi` rails, and Showa sky-blue ceramic tile wainscot across Bathroom & Washroom.
+  - **Authentic Doraemon Urayama Hill (`urayamaHill.ts`):** Applied tiled painted anime meadow texture + sunlit Doraemon summer greens to the 45 m mountain, replaced sharp single-cone trees with multi-lobed billowing anime cedar/umbrella-pine/broadleaf/segmented-bamboo canopies and rounded anime billboard LODs, upgraded foot torii gates with upturned `kasagi` eaves, sculpted `LatheGeometry` Japanese stone `Toro` lanterns and hooded `Jizo` shrine shelter, added a bamboo `Chozuya` water purification pavilion and wooden `Ema` prayer plaque rack on the Shrine 1 Hub plateau, sculpted curved `TubeGeometry` buttress roots & sweeping boughs + billowing cloud canopy + town-facing wooden viewing bench on the Giant Ancient Summit Tree, and replaced spiky undergrowth with splayed fern rosettes, crossed grass blades, plump shrubs, and sunlit meadow wildflowers.
+  - **Self-check:** Headless audit confirmed **PASS: 10/10 rooms reachable (`>=0.90 m`), 8/8 doorways `>=1.00 m`, 12/12 wall switches `OK`**, all 3 hiding drawers & both exit doors intact, and Urayama Hill **`403.3 m` trail (`8.0 m` Hub, `20.0 m` Mid Shrine, `45.0 m` Summit), `3500` trees (`0` blocking trail)**.
+- **Files touched:**
+  - `src/assets/images/` (6 generated anime `.jpg` textures)
+  - `src/tsukimidai/nobitaHouse/textures.ts`
+  - `src/tsukimidai/nobitaHouse/detailedProps.ts` (new)
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/landmarks/urayamaHill.ts`
+  - `NOTES.md`
+- **Known issues:**
+  - None.
+
+## 2026-12-08 — Canonical Nobita House Floorplan Remap, Anime Foliage Mountain & Climbing Feel
+- **Date:** 2026-12-08
+- **What changed:**
+  - **Canonical Nobita House Floorplan (`nobitaInteriorScene.ts`, `interiorEditorTypes.ts`, `gameConfig.ts`):** Remapped the entire 1F & 2F interior to match the exact Doraemon floorplan: Front-Left **Seating / Parlor** (`x: 0..4.9, z: 0..3.6`), Front-Right **Genkan Entry** (`x: 4.9..7.3, z: 0..1.95`) leading into the **Central Hallway** (`x: 6.05..7.3, z: 1.95..7.6`) and **Central Staircase** (`x: 4.97..6.01, z: 3.7..7.4` rising `+z` directly into the 2F Landing), Middle-Left **Tatami Living / Dining** (`x: 0..4.9, z: 3.6..7.6`) with full-height Engawa sliding glass doors on the West wall and all sculpted props (Sideboard + Part #3, Chabudai + Zabuton, Clock on `hashira`, Painting, Wall Pocket, Slate TV Cabinet), **East Wing Wet-Room Suite** (`x: 7.3..9.55, z: 2.95..7.6`) housing Toilet (`z: 2.95..4.35`), Bathroom (`z: 4.35..6.05`), and Washroom (`z: 6.05..7.6`), and **Back Dedicated Kitchen & Dining Room** (`x: 1.8..8.0, z: 7.6..10.8`) with light-aqua tile floor, stove, hollow sink, retro fridge, dining table + 4 chairs, back garden exit door, and backyard orange-roofed storage shed (`x: 0..1.8, z: 7.6..10.8`). Bumped `INTERIOR_STORAGE_KEY` to `nobita_interior_layout_v3` and mounted **13/13 flush wall switches** (`0.01 m` wall offset).
+  - **Natural Leafy Anime Urayama Trees (Zero "Cotton Candy" Blobs!):** Upgraded `mergeSimpleGeometries` to preserve UV coordinates and replaced all spherical `IcosahedronGeometry` tree crowns, hillside bushes, billboard LODs, and the Giant Ancient Summit Tree canopy with crisp hand-painted alpha-tested `256×256` anime foliage-cluster cards (`createAnimeBroadleafClusterTexture`, `createAnimeCedarFrondTexture`, `createAnimeBambooLeafTexture`) over branching trunks and limbs, tuned to the sunlit olive-chartreuse & deep emerald Doraemon anime mountain palette.
+  - **Continuous Urayama Trail Ribbon, Proud Stone Staircases & Climbing Feel (`urayamaHill.ts`, `main.ts`):** Built a continuous UV-mapped golden-ochre gravel/earth trail ribbon mesh hugging `getUrayamaHillHeight` along all `403.3 m` so there are zero visual gaps or chasms. Rebuilt all 8 stone stair sections with deep `0.72 m` grounded dark-granite risers, proud light-granite beveled treads (`+0.08 m` above slope), solid stepped stone side-curb cheek walls, and pitched dual timber handrails. Added O(1) `isOnUrayamaStairs(x, z)` lookup and wired it into `main.ts` for crisp `'stairs'` stone footsteps and enhanced climbing head-bob cadence on mountain staircases.
+  - **First-Person Player Height:** Raised `eyeHeightStand` from `1.35 m` to `1.52 m` (`eyeHeightCrouch` to `0.96 m`) and `INDOOR_PLAYER_SCALE` from `0.75` to `0.88` (`~1.34 m` indoor eye height) for a more natural, comfortable first-person perspective inside Nobita's House and while climbing Urayama Mountain.
+  - **Self-check:** Headless audit confirmed Nobita's House **PASS: `allPassed = true`, 10/10 rooms reachable (`>= 0.90 m`), 8/8 doorways passable, 13/13 wall switches `OK`**, and Urayama Hill **`403.3 m` trail (`8.0 m` Hub, `20.0 m` Mid Shrine, `45.0 m` Summit), `3500` trees (`0` blocking trail)** with clean `isOnUrayamaStairs` detection.
+- **Files touched:**
+  - `src/config/gameConfig.ts`
+  - `src/tsukimidai/nobitaHouse/interiorEditorTypes.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/landmarks/urayamaHill.ts`
+  - `src/tsukimidai/main.ts`
+  - `NOTES.md`
+- **Known issues:**
+  - None.
+
+## 2026-12-08 — Task 2C: Prop Library, Interaction & Hiding + Priority Mountain/Water/Orientation Fixes
+- **Date:** 2026-12-08
+- **What changed:**
+  - **Priority Fix 1 (Urayama Mountain Path & Smooth Terrain):** Rebuilt the lower approach curve (`(-4.15, -36.2, y=0.06)` directly off the South Bridge north deck into the lower shrine and spiral ascent) with rim-protected smooth terrain (`192×192` precomputed height grid, `176×176` terrain mesh, `anisotropy=8`, smoother `cos^1.06` anime mountain dome), eliminating blocky terrain spikes and bridge-to-trail breaks; upgraded the continuous trail ribbon to 5 columns with `-0.22 m` tucked edge skirts.
+  - **Priority Fix 2 (Mid-Mountain Pathway Hub Clearing):** Carved a flat `19.5 m` clearing along the mid-mountain climbing pathway at `(-17.1, -57.4)` and relocated `GAME_CONFIG.hub` (Repair Machine, Survivor NPC, and player spawn) up onto it (`hubY = npcY = machY = 19.50 m`), oriented toward the clearing center.
+  - **Priority Fix 3 (Detailed Realistic Water):** Upgraded `MaterialLibrary.water()` to an animated `MeshPhysicalMaterial` with `512×512` procedural caustic/current diffuse + scrolling `512×512` normal/ripple bump maps (`updateWater(elapsed)`), submerged pebble/sand riverbeds, and shoreline foam bands around both the Urayama moat and main town river.
+  - **Priority Fix 4 (Fixture Orientation):** Flipped `wing_toilet`, `wing_toilet_accessories`, `wing_vanity` (sink + upper mirror cabinet), and `wing_washing_machine` to `rotY = +Math.PI / 2` so all face West (`-X`) cleanly into the rooms with backs flush against the East wall.
+  - **Task 2C Interaction Framework (`src/systems/propInteractionSystem.ts`, `src/systems/audioEngine.ts`, `src/systems/saveSystem.ts`):** Added unified `PropInteractionManager` supporting `HINGE_OPEN`, `SLIDE_OPEN`, `TOGGLE`, `PICKUP`/`CARRY`/`DROP`/`THROW`, `PUSH_KNOCK`, `USE`, `SEARCH`, and `HIDE` with 17 new procedural Web Audio SFX (`toilet_flush`, `water_tap`, `kettle_whistle`, `washer_rumble`, `rice_cooker_chime`, `phone_ring`, `hamster_squeak`, `key_pickup`, `unlock_click`, `prop_knock_soft/hard`, `prop_crash_glass`, `breath_hold/exhale`, `tv_static`, `hifi_toggle`, `curtain_slide`), `480 Hz` low-pass muffled audio while hiding, distance-based `noise` event radii (`3 / 5 / 9 / 12 m`), sprint-bump physics knocking, and persisted prop/key/lock states in `saveSystem.ts`.
+  - **Task 2C Nobita House Prop Library (`src/tsukimidai/nobitaHouse/roomProps2C.ts`, `textures.ts`):** Added detailed multi-part animated props across all rooms (Toilet, Washroom, Bathroom, Kitchen & Dining, Nobita's Room 2F, Tatami Living, Western Parlor, Mama's/2F Bedroom, Genkan/Hallway/Under-Stairs) with procedural grout, enamel, brushed metal, worn wood, fabric weave, rubber mat, and crisp readable packaging labels. Features live real-time ticking clock hands, animated hamster wheel + hamster, swirling toilet flush + running taps, vibrating washer, popping toaster, **Small Brass Key** (`item_sideboard_key`) hidden inside Kitchen Upper Cabinet #2 that unlocks Part #3's **Sideboard Drawer**, **264 total interactables**, **59 knockable/pickable physics props**, and **10 hiding spots**.
+  - **Hiding Overlay & Dev Panel (`src/components/HidingOverlay.tsx`, `PubgTouchOverlay.tsx`, `main.ts`, `App.tsx`):** Added smooth `0.5 s` hiding camera transition, `±40°` yaw / `±22°` pitch look-peek clamping (mouse + touch), architectural mask overlays (`slats`, `curtain`, `blanket`, `tub`) + dark vignette, `6 s` Hold-Breath (`Space`/`B`/button, `8 s` recharge), Carry `DROP (E)` / `THROW (Q)` controls, Brass Key HUD badge, and Dev Panel **"List Props"** modal + **"Knock All"** trigger.
+  - **Self-check:** Headless audit confirmed **PASS: `10/10` rooms reachable, `8/8` doors passable, `13/13` wall switches `OK`**, **`264` total interactables**, **`59` knockable physics props**, **`10` hiding spots**, toilet/vanity/washer facing `-X` (`fwdX = -1`), Kitchen Key → Sideboard Drawer unlock + save persistence verified, `knockEverything()` emitted `146` noise events, Urayama bridge `y = 0.01 m` (`bridgeOnTrail = true`), Hub/NPC/Machine flat at `19.50 m`, and `3500` trees (`0` blocking trail).
+- **Files touched:**
+  - `src/config/gameConfig.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/saveSystem.ts`
+  - `src/systems/gameLoopManager.ts`
+  - `src/systems/propInteractionSystem.ts` (new)
+  - `src/tsukimidai/materials.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/landmarks/urayamaHill.ts`
+  - `src/tsukimidai/landmarks/hubShrineProps.ts`
+  - `src/tsukimidai/nobitaHouse/textures.ts`
+  - `src/tsukimidai/nobitaHouse/roomProps2C.ts` (new)
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/components/HidingOverlay.tsx` (new)
+  - `src/components/PubgTouchOverlay.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - None.
+
+## 2026-12-09 — Task 3: Creature AI, Noise and Chase
+- **What changed:**
+  - **Placeholder Creature (`src/systems/creatureVisuals.ts`):** Built a `1.9 m` tall uncanny cheerful mascot from articulated sub-parts (round head with procedural `512×512` painted fixed smile & glossy eyes, long rubbery arms/hands, collar & brass bell, rounded torso/hips/legs, and inverted-hull soft toon outline) behind a swappable `ICreatureVisual` interface so an original GLB model can replace it cleanly later. Supports 6 procedural animations: `sleep`, `wake`, `walk`, `search`, `sprint`, and `grab`.
+  - **Senses & Noise Meter HUD (`src/systems/creature.ts`, `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`, `src/tsukimidai/main.ts`, `src/App.tsx`):** Hearing subscribes to `gameEventBus` `'noise'` events `(position, radius, source, indoor)` with vertical floor attenuation indoors. Vision uses a `70°` cone (`12 m` base range) with 3D ray-vs-AABB occlusion against walls and closed doors (`segmentIntersectsAABB`), half range (`6 m`) when the player is in darkness/torch-off, and sight `0` while hiding unless the creature actively inspects that hiding spot. Added a compact ear-icon Noise Meter inside the existing top HUD status bar that fills with the player's live loudness.
+  - **State Machine & Pathfinding (`src/systems/creature.ts`, `src/systems/navGrid.ts`, `src/systems/propInteractionSystem.ts`):** Implemented `Sleeping` (alert meter fills on nearby noise and drains slowly; loud bangs such as slammed doors wake it immediately), `Suspicious`, `Investigating`, `Chasing` (`3.6 m/s < 4.2 m/s` player sprint), `Searching` (sweeps rooms, opens interior doors with `6.5 m` noise, randomly inspects closets/wardrobes/under-table spots and opens their doors; holding breath without exhaustion survives inspection, otherwise caught), and `Returning`. Added line-of-sight string-pulling path smoothing to `BuildingNavGrid.findPath()`, outdoor A* `OutdoorStreetGraph`, and stuck detection.
+  - **House 1 & Night Patrol (`src/tsukimidai/main.ts`, `src/systems/gameLoopManager.ts`):** Placed 1 sleeping mascot in Nobita's House Tatami Living Room; waking it accelerates the dusk-bell schedule (`notifyHouseCreatureWoken`) while letting the player sneak out or hide. At night (`timeOfDay === 'night'`), 1 patrolling mascot roams Tsukimidai's streets, drawn toward the Urayama Hub entrance when the player approaches the hill, and strictly clamped outside the Urayama Hub safe zone (`safeZoneRadius + 1.8 m`).
+  - **Caught Sequence, Feedback & Difficulty (`src/systems/audioEngine.ts`, `src/systems/postProcess.ts`, `src/config/gameConfig.ts`, `src/App.tsx`):** Being caught snaps the camera toward the creature's face with screen shake, red vignette flash, jump-scare audio sting, clears carried parts, resets house parts & creature state, and respawns at the Hub. Added 3 continuous procedural Web Audio music layers (`calm` / `tension` / `chase`), distance-linked heartbeat, proximity radial lens warp + peripheral chromatic aberration (`uLensWarp`), a Dev-panel **AI Debug** toggle (3D vision cone, hearing ring, A* path polyline, and screen-projected state/alert badge), and **Easy / Normal / Hard** difficulty presets (`creaturesPerHouse: [1, 1, 1, 1, 2, 2]`) in `gameConfig.ts`.
+  - **Self-check:** Headless `npx tsx` verification suite passed **20/20 assertions** across all 4 required scenarios: (1) sneaking past while crouching leaves `house1_sleeper` `Sleeping` at `alert01 = 0`; (2) slammed door wakes it into `Investigating`, makes dusk timer harsher (`600 s → 110 s`), A*-navigates to slammed door (`minDist = 0.35 m`), opens interior doors, and transitions to `Searching`; darkness half-range (`8.5 m` unseen in dark, seen in light) & wall LOS blocking verified; (3) hiding in wardrobe (`mama_pink_wardrobe`) gives sight `0` and survives inspection when holding breath, while closet (`oshiire_lower`) check without holding breath catches player, clears carried parts, and resets house parts; (4) night patrol breaks off chase at the hub and never enters Urayama Hub safe zone (`minDist = 28.93 m >= 14.30 m`).
+- **Files touched:**
+  - `src/config/gameConfig.ts`
+  - `src/config/names.ts`
+  - `src/systems/creatureVisuals.ts` (new)
+  - `src/systems/creature.ts` (new)
+  - `src/systems/navGrid.ts`
+  - `src/systems/propInteractionSystem.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/postProcess.ts`
+  - `src/systems/gameLoopManager.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - None.
+
+## 2026-12-09 — Urayama Mountain Rebuild, Editable Multi-Variant Trees, Anime Helper NPC, Detailed Editable House Props & Mobile Performance
+- **What changed:**
+  - **Widened Urayama Mountain & Zero Ground/Road Glitches (`config.ts`, `outerSuburb.ts`, `urayamaHill.ts`):** Widened Urayama to `hillRadius = 35.4 m`, `riverInnerR = 36.0 m`, `riverOuterR = 39.0 m` centered at `(3.5, -81.0)` (mathematically clear of the railway fence at `40.40 m` and school corner at `41.08 m`). Clamped the terrain skirt strictly inside the moat (`35.86 m < 36.0 m`), trimmed north-end core lanes and outer-suburb roads around the moat (`0` overlapping roads), added a clean South Bridge approach road, aligned the mid-mountain Hub clearing flat at `18.04 m`, and harmonized hillside greens with city vegetation.
+  - **Editable Multi-Variant Mountain Trees Matching City Greens (`editor/types.ts`, `editor/chunkBuilders.ts`, `editor/defaultLayout.ts`, `urayamaHill.ts`):** Retired the old non-editable dark-green card-forest instanced trees on Urayama (slashing Android alpha-overdraw GPU load) and replaced them with **163 individually editable, trail-clear (`0` blocking) hillside trees** across **8 distinct variants** (`oak`, `maple`, `cedar`, `cypress`, `bamboo`, `round`, `pine`, `cherry`) rendered in sunlit anime green shades matching town trees. Added all 5 new tree types to `PALETTE_CATALOG` and bumped `LAYOUT_STORAGE_KEY` to `tsukimidai_world_layout_v2`.
+  - **Detailed 3D Anime Human Survivor NPC (`hubShrineProps.ts`):** Rebuilt the Urayama Hub Helper NPC as a sculpted ~`1.68 m` 3D anime human with layered hair, `512×512` procedural expressive anime face, blinking eyelids, collared field parka, cross-body leather satchel, wrapped knit scarf, laced boots, articulated arms holding a swaying Japanese washi-paper chochin lantern, breathing motion, and smooth head tracking.
+  - **Nobita's House Detailed Props, Placement & Interior Edit Menu (`roomProps2C.ts`, `interiorEditorTypes.ts`, `nobitaInteriorScene.ts`):** Re-sculpted Japanese slippers with a thick solid beveled crescent-arch plush vamp and rounded heel pillow (zero boxy/thin geometry), sculpted the kitchen step pedal bin with `LatheGeometry` and moved it cleanly beside the kitchen refrigerator (`(6.56, 0.25, 10.42)`, clear of the back door), nudged Nobita's study bin neatly beside his desk, registered all detailed 2C props into Interior Edit Mode via `registerExternalEditableGroup`, expanded `INTERIOR_PALETTE` to **34 items** (including all sculpted furniture & props), and applied a subtle `0.06 m` furniture collider inset + slimmer indoor capsule clearance for roomier interior navigation.
+  - **Movement, Creature Wake-Up Grace, Smooth Noise Meter & Mobile GPU Optimization (`gameConfig.ts`, `creature.ts`, `main.ts`):** Balanced player walk/run speeds (`2.45 / 3.85 m/s`), extended sprint stamina to `11 s`, tuned creature chase speed (`2.95 m/s`) with a fair `1.6 s` wake-up grace window (`wakeGraceTimer`), smoothed the Noise Meter HUD with peak-hold damping, and capped mobile touch `pixelRatio <= 1.5` and mobile sun shadow map to `1024×1024` to keep Android devices cool without visual degradation.
+  - **Self-check:** Headless `npx tsx` verification passed **10/10 checks** (Urayama clearance `40.40 m / 41.08 m`, `0` road overlaps, `163` editable hill trees across `8` variants with `0` blocking trail, Hub flat within `3 cm` at `18.04 m`, `34` Interior Palette items, slipper & pedal bin flush at `y = 0`, and `0.0000 m` creature movement during the `1.6 s` wake grace window).
+- **Files touched:**
+  - `src/tsukimidai/config.ts`
+  - `src/config/gameConfig.ts`
+  - `src/tsukimidai/builders/outerSuburb.ts`
+  - `src/tsukimidai/landmarks/urayamaHill.ts`
+  - `src/tsukimidai/editor/types.ts`
+  - `src/tsukimidai/editor/chunkBuilders.ts`
+  - `src/tsukimidai/editor/defaultLayout.ts`
+  - `src/tsukimidai/landmarks/hubShrineProps.ts`
+  - `src/tsukimidai/nobitaHouse/roomProps2C.ts`
+  - `src/tsukimidai/nobitaHouse/interiorEditorTypes.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/systems/creature.ts`
+  - `src/tsukimidai/main.ts`
+  - `NOTES.md`
+- **Known issues:**
+  - None.
+
+## 2026-12-09 — Task 4: Story and Cutscene System (Cutscene Engine, C1–C4, C5/C6 Stubs, Story Manager, Journal & 6 Lore Notes)
+- **Date:** 2026-12-09
+- **What changed:**
+  - **A. Character & Town Naming (`src/config/names.ts`):** Defined canonical placeholders (`player: "Ren"`, `survivor: "Haru"`, `mascot: "Pocchi"`, `town: "Tsukimidai"`) plus `formatStoryText()` token replacement (`{player}`, `{survivor}`, `{mascot}`, `{town}`) so renaming any character or town is a single edit.
+  - **B. In-Engine Data-Driven Cutscene Engine (`src/story/cutsceneEngine.ts`, `cutsceneActors.ts`, `cutsceneTypes.ts`, `src/components/CutsceneOverlay.tsx`, `CutsceneGalleryModal.tsx`):** Built a zero-video in-engine timeline player loading JSON files (`src/story/cutscenes/*.json`) with camera tracks (eased keyframes + `CatmullRomCurve3` splines, `lookAt` targeting including dynamic creature head tracking, FOV, damped camera shake), swappable `ICutsceneActor` actors (`StylisedKidActor` 1.3 m Ren/Haru + `CutsceneTrainActor` + staging props), speaker-colored typewriter subtitles with procedural voice blips (`audioEngine.playTalkBlip`), procedural audio/music-override cues (`station_chime`, `train_pass`, `train_depart`, `door_chime_train`, `lamp_flicker`, `wood_creak`, `clock_tick_loud`, `chapter_card`, `note_pickup`, `music_box_lullaby`), fades, 2.35:1 letterbox bars, time-of-day/light overrides, stylised title cards, timeline events/flags, back-to-back queue, pause-safe playback, tap-to-advance dialogue, HOLD `0.6 s` Skip button, persistent seen flags (`localStorage`), Main Menu **Cutscene Gallery** (`CutsceneGalleryModal`), and Dev timeline controls (play C1–C4, live scrubber, step `±0.5 s`, speed `x0.5/x1/x2`, 3D camera path visualizer).
+  - **C. Story Manager (`src/story/storyManager.ts`):** Tracks Story Chapters (`ch1_last_train` through `ch6_finale`), persistent story flags, torch/tutorial unlock gates, stylised chapter title cards, story-driven objective/waypoint overrides, and all 8 one-shot triggers (`onEnterZone`, `onFirstPickup`, `onHouseEntered`, `onCreatureWake`, `onCreatureSeen`, `onHouseComplete`, `onNightStart`, `onPartAttached`) with Dev force-trigger buttons.
+  - **D. Cutscenes C1–C4 & C5/C6 Hooks (`src/story/cutscenes/*.json`):**
+    - **C1 (`c1_train_arrival.json`, 35 s):** Golden-hour last train arriving at Tsukimidai Station, Ren stepping out as the train pulls away, flickering platform lamp, empty street reveal, title card `"Chapter 1 — The Last Train"`, objective set to `"Go to the hill shrine."` (torch locked).
+    - **C2 (`c2_the_hill.json`, 50 s):** Arrival at Urayama Hill Shrine, Haru introducing the Signal Repair Machine and explaining how the helper mascots (`Pocchi`) stopped sleeping at night, handing over the torch (`unlock_torch` + `unlock_tutorials`), chapter card `"Chapter 2 — The Quiet Town"`, objective `"Go to the first house."`.
+    - **C3 (`c3_the_first_door.json`, 20 s):** Crossing into House 1, slow dolly into the silent genkan & hallway, warm hallway clock tick, close-up on the framed family photo with a plush `Pocchi` doll, chapter card `"Chapter 3 — House 1"`.
+    - **C4 (`c4_the_smile.json`, 25 s):** Triggered on first clear sight (or wake) of the sleeping mascot in Tatami Living; dim interior override + torch cone sweeping onto `Pocchi`'s fixed painted smile, detuned music-box lullaby, subtle slow head tilt (`setCutsceneHeadTilt`), and an abrupt hard cut back to full player control.
+    - **C5 & C6 Stubs (`c5_midpoint.json`, `c6_finale.json`):** Wired into `StoryManager.onHouseComplete` at repair stages `3/6` and `6/6` with full outlines below.
+  - **E. Journal & 6 House 1 Lore Notes (`src/story/loreNotes.ts`, `loreNoteProps.ts`, `src/components/JournalModal.tsx`, `PauseMenu.tsx`, `nobitaInteriorScene.ts`):** Added **Journal** menu (`Pause Menu` + `J` key) with 4 tabs (**Notes**, **Chapters**, **Objectives**, **Creatures**), folded page-curl parchment reader, handwriting font, and inline SVG scratched-out `Pocchi` crayon drawing on Note #5. Placed all 6 physical collectible notes inside House 1 (Genkan Postcard, Kitchen Shopping List, Tatami Living Dad's Memo, Hallway Town Notice, 2F Nobita's Scratched-Out Drawing, 2F Mama's Cassette Label) with `"New note"` toast, `'note_pickup'` chime, `"Notes X/6"` counter, `localStorage` persistence, and Dev **"List Notes"** modal.
+  - **Planned Outlines for C5 & C6 (Stubs Ready):**
+    - **C5 — Midpoint: *The Signal Tower* (triggers at Repair `3/6`):** Dusk falls early as Ren slots the third relay bank into Haru's machine at Urayama Shrine. The tower antenna spins up for the first time, throwing a pale blue carrier pulse over Tsukimidai. Below in the valley, every streetlamp flickers in unison—and from three different houses, distant `Pocchi` bells chime in answer to the broadcast. Haru realizes the relay isn't calling a rescue train yet; it's waking the old town-wide helper network. A distorted voice from the original municipal evacuation loop crackles through the speaker, revealing the evacuation never left the station—everyone hid indoors when the night curfew started. Objective escalates to the final 3 locked houses (`Houses 4–6`) with heightened night patrol vigilance.
+    - **C6 — Finale: *Last Departure* (triggers at Repair `6/6`):** Night wraps Urayama Hill as the sixth relay locks home. The Repair Machine hits full harmonic resonance, lighting the summit ancient tree and sending a steady golden beacon down to Tsukimidai Station. Far down the tracks, a real train headlight cuts through the fog and the crossing bells ring clearly—no longer echoing from memory. Haru and Ren race down the lantern-lit hill path while the sleeping mascots pause at the edge of the light, tilting their heads as the signal overrides their night loop. Ren and Haru board the waiting local train; through the closing doors, one lone `Pocchi` stands under the platform lamp, waving slowly with its fixed smile as the train pulls out into dawn. Roll title card & unlock full Cutscene Gallery completion.
+- **Files touched:**
+  - `src/config/names.ts`
+  - `src/systems/saveSystem.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/creatureVisuals.ts`
+  - `src/systems/creature.ts`
+  - `src/story/cutsceneTypes.ts` (new)
+  - `src/story/cutsceneActors.ts` (new)
+  - `src/story/cutsceneEngine.ts` (new)
+  - `src/story/loreNotes.ts` (new)
+  - `src/story/loreNoteProps.ts` (new)
+  - `src/story/storyManager.ts` (new)
+  - `src/story/cutscenes/c1_train_arrival.json` (new)
+  - `src/story/cutscenes/c2_the_hill.json` (new)
+  - `src/story/cutscenes/c3_the_first_door.json` (new)
+  - `src/story/cutscenes/c4_the_smile.json` (new)
+  - `src/story/cutscenes/c5_midpoint.json` (new)
+  - `src/story/cutscenes/c6_finale.json` (new)
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/components/CutsceneOverlay.tsx` (new)
+  - `src/components/CutsceneGalleryModal.tsx` (new)
+  - `src/components/JournalModal.tsx` (new)
+  - `src/components/StartMenu.tsx`
+  - `src/components/PauseMenu.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - C5 and C6 are wired stub timelines pending Houses 2–6 interiors in future tasks.
+
+### Task 5: House 2 — The Garden House (`house2_garden`)
+- **What was built:**
+  - **Names & Unlock (`A`):** Wired `"The Garden House"` (`house2_garden`) to unlock automatically when House 1 is repaired (`repairProgress >= 1`, or via Dev `"Unlock All Houses"`), showing `"Enter"` on the front door while Houses 3–6 remain locked stubs (`"Locked, more to come"`). Preserved the existing green-roof front facade, flower garden, and cherry tree on the town map, extending only the rear (`-Z`) with a matching lean-to annex and locked Back Door.
+  - **Two-Story Floor Plan & Layout Audit (`B`):** Built `src/tsukimidai/gardenHouse/gardenHouseInteriorScene.ts` (`8.0 × 10.0 m` footprint + rear annex `z ∈ [10.0, 13.1]`, two floors at game scale). Ground floor: Genkan, 1.2 m Hall with central stairs & under-stairs closet, Music Room with piano and garden window, 6-jo Tatami Tea Room with tokonoma scroll/ikebana & sliding fusuma to the Music Room, Engawa veranda (glass door to side garden), and Open-Plan Dining-Kitchen (creating the full 1F indoor loop), plus Rear Annex (Back Corridor & Back Door, 1F Toilet, Washroom with Breaker Box, Bathroom with lidded tub). Upstairs: Landing, Girl's Bedroom (Western bed, wardrobe, hinged-mirror vanity, doll shelf, violin stand), Parents' Bedroom (futon closet, dresser), Locked Study (desk, bookshelf, wall safe), 2F Toilet, and Balcony. Verified via `BuildingNavGrid.auditLayout()`: `allPassed: true`, 16/16 rooms reachable, 14/14 doorways `1.14–2.00 m` (all `>= 1.0 m`), `0` narrow passages, and 12/12 flush wall switches `OK`.
+  - **Parts, Keys, Safe UI & Piano (`C`):**
+    - 4 parts: Piano Bench compartment (`part_h2_piano_bench`, creak noise `7`), Girl's Vanity secret drawer revealed after opening the mirror (`part_h2_vanity`), Washroom mirror cabinet behind removable screw-cover (`part_h2_washroom`), and Locked Study wall safe (`part_h2_safe`) unlocked via reusable 3-dial `<LockDialModal />` (drag/swipe/wheel/arrow controls + `dial_click` SFX, code `071` from diary note `"my birthday: 0 - 7 - 1"`).
+    - 2 keys shown in HUD key list: `Garden Key` (inside Kitchen Tea-Tin; unlocks Back Door & Garden Shed) and `Study Key` (inside Piano Top Lid; unlocks Study door). Added generic locked/unlocked states with locked-door rattle/shake + sound.
+    - 8 playable piano keys (Web Audio synth, noise radius `14`) with `"Silent Keys"` warning sheet on the music stand.
+  - **Creature, Power Event & 9 Hiding Spots (`D`):** Added `"The Sleeper"` (`house2_sleeper`) sleeping beside the piano with House 2 tuning (`hearingMult: 1.1`, `searchTimeMult: 1.2`, `alertWakeThreshold: 0.82`). First wake/sighting triggers the **Power Event** (breaker trips: house lights out, fridge/clock hum silenced, eerie ambient drone boosted, torch essential, faint daytime window glow). Washroom Breaker Box restores power via a 3-second hold interaction (`noise 4`) that attracts the creature. Implemented 9 hiding spots: Tea-Room closet (upper & lower), under low table blanket, behind Music Room curtains, behind sofa, Girl's wardrobe, under bed, bathtub, under stairs, and the outdoor Garden Shed.
+  - **Garden (`E`):** Built `src/tsukimidai/gardenHouse/gardenHouseExterior.ts` with 118 instanced flowers facing the house, front & rear-to-engawa stepping-stone paths, greenhouse nook (knockable pots, watering can), locked Garden Shed (tools, hose, ladder, Hiding Spot #9), bird bath, stone pond, 2 interactive wind chimes, framed recital poster, and creaking garden gate (all emitting Game Bible noise events).
+  - **Story, Journal & Repair Progression (`F`):** Added 20 s golden-hour cutscene `C3_2` (`c3_2_garden_house.json`) playing on first entry to House 2 (garden push, flowers facing house, wind chime, recital poster, faint music box stopping abruptly, player dialogue, fade to `"Find the parts (0/4)"`). Added 5 House 2 lore notes and `"The Sleeper"` creature entry to the Journal (now displaying per-house note counts `H1 x/6 · H2 x/5`). Delivering all 4 House 2 parts advances the Repair Machine to `2/6` (stage 2 LED lit), updates `DaySummaryModal`, and sets the next target to House 3 (`"Goda Store (Locked, more to come)"`).
+  - **Dev Tools (`G`):** Added `Teleport House 2`, `Unlock All Houses`, `Give Keys`, `Trip Breaker`, and `C3_2` in the Dev Panel and Cutscene Gallery.
+- **Files added/changed:**
+  - `src/config/names.ts`
+  - `src/config/gameConfig.ts`
+  - `src/systems/saveSystem.ts`
+  - `src/systems/gameLoopManager.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/interactable.ts`
+  - `src/systems/propInteractionSystem.ts`
+  - `src/systems/creature.ts`
+  - `src/tsukimidai/gardenHouse/gardenHouseExterior.ts` (new)
+  - `src/tsukimidai/gardenHouse/gardenHouseInteriorScene.ts` (new)
+  - `src/tsukimidai/editor/chunkBuilders.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/landmarks/hubShrineProps.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/story/loreNotes.ts`
+  - `src/story/loreNoteProps.ts`
+  - `src/story/cutsceneTypes.ts`
+  - `src/story/cutsceneEngine.ts`
+  - `src/story/storyManager.ts`
+  - `src/story/cutscenes/c3_2_garden_house.json` (new)
+  - `src/components/LockDialModal.tsx` (new)
+  - `src/components/JournalModal.tsx`
+  - `src/components/PubgTouchOverlay.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues:**
+  - Houses 3–6 remain locked stubs and C5/C6 remain stub timelines for future tasks.
+
+## 2026-12-09 — Task 5B: Rebuild The Garden House (`house2_garden`) to Match REF-S1 & REF-S2
+- **Date:** 2026-12-09
+- **What changed:**
+  - **A. Facade Rebuild to REF-S1 (`src/tsukimidai/gardenHouse/gardenHouseExterior.ts`, `config.ts`, `defaultLayout.ts`, `chunkBuilders.ts`, `c3_2_garden_house.json`):**
+    - Rebuilt the entire front composition at full compound scale (`14.0 m` wide: Left Wing `3.0 m`, Main 2-Storey Block `7.0 m`, Right Wing `4.0 m`; depth `9.0 m`) placed at `(-1.2, 0, -21.2)` with only `shizukaNeighborDark`'s side yard shifted slightly east (`x = 10.95`, `compoundW = 9.8`) to maintain a clean `0.25 m` gap and zero road or neighbor collisions.
+    - Matched every REF-S1 architectural element: pale mint-green plaster (`#bfe0cc`) with faint vertical water-stain streaks, bluer-green right wing (`#a9d3c4`), terracotta clay tile roof (`#c8643c`) with visible tile rows, darker ridge cap (`#9c4322`), tan bargeboards (`#cca778`), perpendicular-ridge front gable, two 2F `2×2` navy-framed (`#2d4a8a`) reflective windows with outward-open `0.5×1.3 m` pale-green shutters and `0.25 m` orange-tile awnings, two unobstructed narrow tall 2-pane windows on the right face of the main block, salmon-red entrance door (`#d9686a`) with square glass pane, metal handle, vertical wood-slat side panels, navy transom, orange-tile canopy and 2 stone steps, single-storey left wing with vertical-slat window, low right wing with 4-pane navy window bank under orange awning + small high window, `0.95 m` compound wall (`0.55 m` fieldstone + `0.40 m` yellow-cream plaster `#e6d98a` + flat caps), two `0.45×1.30 m` stone gate pillars, `0.80 m` dark-blue vertical-bar iron gate left of the path, and white neighbor plaster wall meeting the right end.
+    - Replaced front cherry tree and front roses with exact REF-S1 plants (`2.4 m` cone cypress right of door, `1.4 m` rounded leafy bush left of door, `6.0 m` big leafy tree far right, far-left hedge) and added the left street concrete utility pole with angled cross-arm, ceramic insulators, and catenary wires. Moved flower beds strictly behind the compound wall into the side/rear gardens while preserving the rear lean-to annex, Back Door, Engawa exit, greenhouse nook, locked Garden Shed (#9), bird bath, pond, wind chimes, and recital poster.
+    - Added Dev **"Compare with REF-S1"** button (`App.tsx`, `main.ts`) that locks the daytime camera `14.0 m` in front of the compound wall at `1.6 m` eye height and `45°` FOV with a 50% opacity cropped REF-S1 overlay.
+    - **REF-S1 Comparison Mismatches Found & Fixed:** (1) Right 2F window shutter initially mirrored onto its left side — updated to open outward symmetrically on the right side matching REF-S1; (2) Upper right-wing extension (`rwUpper`) initially obstructed the second narrow tall 2-pane window on the main block's right face — converted right wing to a clean single-storey low wing (`h = 2.85 m`) so both main-block right-face tall windows remain unobstructed; (3) Camera `x = 0` made the main block's `+X` face back-facing and utility pole sat too far inward (`x = -5.9`) — moved utility pole to `x = -6.65` and angled the `14 m` compare camera slightly right (`x = +3.8`) so the right face and its 2 narrow tall windows align with REF-S1.
+  - **B. Interior Rebuild — Girl's Bedroom to REF-S2 (`src/tsukimidai/gardenHouse/gardenHouseInteriorScene.ts`, `src/story/loreNotes.ts`):**
+    - Replaced the Western bed in `GIRLS_ROOM` with a woven **tatami room** (`getSurfaceAt` returns `'tatami'`), sage plaster walls (`#a9c28a`) with dark wooden `hashira` posts, `nageshi` rails and `sao-buchi` ceiling beams, widened `2.0 m` 2-leaf sliding glass door (blue-grey aluminum frame) flanked by pleated teal curtains (`#4fd1b0`) opening onto a blooming hydrangea garden outside, framed landscape painting, **pink wardrobe (`#e49aac`)** with 2 hinged doors & tiny round ivory knobs (Hiding Spot #5), built-in tatami **closet (oshiire)** with cream+yellow fusuma doors (Hiding Spot #6), **yellow vanity chest (`#e8d98a`)** with pastel pink cloth top, mint table lamp, knockable ceramic vase of pink flowers, Lore Note #1 (`note_h2_diary`), and hinged mirror revealing the secret drawer with **Part 2 (`part_h2_vanity`)**, plus a **low dark red-brown table** tucked against the south wall with an interactive animated **hamster cage** (blue tray, spinning red wheel, orange water bottle, running hamster) and **2 purple zabuton cushions**.
+    - **Rooms Kept as Task 5 Version (No Reference Attached):**
+      - `needs ref: Genkan`
+      - `needs ref: 1F Hall`
+      - `needs ref: Music Room`
+      - `needs ref: Tatami Tea Room`
+      - `needs ref: Engawa`
+      - `needs ref: Open-Plan Dining-Kitchen`
+      - `needs ref: Back Corridor`
+      - `needs ref: 1F Toilet`
+      - `needs ref: Washroom`
+      - `needs ref: Bathroom`
+      - `needs ref: 2F Landing`
+      - `needs ref: Parents' Bedroom`
+      - `needs ref: Locked Study`
+      - `needs ref: 2F Toilet`
+      - `needs ref: Balcony`
+  - **C. Procedural Textures & Quality Tiers (`src/tsukimidai/gardenHouse/gardenHouseTextures.ts`, `world.ts`):**
+    - Built procedural `CanvasTexture` generators for mint/bluer-green/yellow/sage plaster with subtle vertical water-stain streaks, polygonal fieldstone + bump, terracotta clay tile rows + bump, vertical wood slats + bump, woven tatami with `heri` borders, draped teal curtain folds, and pastel landscape art. Respects `Low` (`256px`, no bump, `aniso 1`), `Medium` (`512px`, bump, `aniso 4`), and `High` (`512px`, bump, `aniso 8`), wired live into `world.setQuality()` and `GardenHouseInteriorScene.setQuality()`.
+  - **D. Self-Check:**
+    - Layout audit (`GardenHouseInteriorScene.auditLayout()` + `validateWallSwitches()`): **PASS** — `allPassed: true`, `16/16` rooms reachable, `14/14` doorways `>= 1.0 m`, `0` narrow passages (caught and resolved a `0.78 m` pinch in Girl's Bedroom by tucking the low hamster table against the south wall), `12/12` flush wall switches `OK`, 1F full loop (`Hall -> Music -> Tea -> Kitchen -> Hall`) verified.
+    - Full Task 5 gameplay check: all 4 parts (`part_h2_piano_bench`, `part_h2_vanity` via yellow vanity mirror -> secret drawer, `part_h2_washroom`, `part_h2_safe` via `071` safe), both keys (`Garden Key`, `Study Key`), 8 playable piano keys, breaker Power Event trip/restore, 9/9 hiding spots (including Pink Wardrobe #5, Girl's Closet #6, Garden Shed #9), 5 lore notes, and Repair Machine delivery advancing `1/6 -> 2/6` verified.
+    - Exterior & REF-S1 check: zero road/neighbor collisions, front cherry tree & front roses removed, `getCompareRefCameraPose()` verified at exact `14.0 m` from compound wall, `1.6 m` eye height, `45°` FOV.
+- **Files added/changed:**
+  - `src/tsukimidai/gardenHouse/gardenHouseTextures.ts` (new)
+  - `src/tsukimidai/gardenHouse/gardenHouseExterior.ts`
+  - `src/tsukimidai/gardenHouse/gardenHouseInteriorScene.ts`
+  - `src/tsukimidai/config.ts`
+  - `src/tsukimidai/editor/defaultLayout.ts`
+  - `src/tsukimidai/editor/chunkBuilders.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/config/gameConfig.ts`
+  - `src/story/loreNotes.ts`
+  - `src/story/cutscenes/c3_2_garden_house.json`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues / Not done:**
+  - Only `REF-S1` (exterior facade) was attached as an image and `REF-S2` (`GIRLS_ROOM`) was specified in text; the remaining 15 House 2 rooms listed above under `needs ref:` retain their Task 5 layouts until their references are supplied.
+
+## 2026-12-09 — Task 6: Creature Archetypes (Kit Refactor, 5 Archetypes, Security Cameras, Journal & Dev Spawner)
+- **Date:** 2026-12-09
+- **What changed:**
+  - **Modular Creature Kit (`src/systems/creatureSkins.ts`, `creatureBehaviors.ts`, `creatureVisuals.ts`, `creature.ts`, `gameConfig.ts`, `names.ts`):** Refactored `Creature` into a shared uncanny-mascot rig (round smooth head with painted smile, long soft arms, rubbery torso, thin inverted-hull toon outline, `head`/`leftHand`/`rightHand` attachment sockets) + swappable `ICreatureSkin` (hair shape, outfit, accessories, palette; replaceable by GLBs later via `setSkin()`) + pluggable `ICreatureBehavior` (`setBehavior()`). Centralized all archetype names in `NAMES.archetypes` / `NAMES.archetypeBehaviors` and all speeds/senses/vision-cone configs in `GAME_CONFIG.creature.archetypes` & `GAME_CONFIG.creature.houseArchetypeTable`.
+  - **1. The Hostess (`hostess`, applied NOW in House 2 — The Garden House):** Pastel pink & mint skin with ribbon bow, ruffled apron, and tea tray + procedural soft humming audio tell (`hostess_hum`) that scales louder as she approaches. Behavior `"Tidy"` (`TidyBehavior`): tracks open doors, open drawers/cabinets, and moved/fallen props (`getCreaturePropWorldHooks()`), prioritizes mess trails over footsteps, closes doors & drawers and resets fallen props behind her (trapping escape routes). Hearing `×0.9`, sight `×1.0`, speed `3.4 m/s`. Keeps the House 2 breaker Power Event intact.
+  - **2. The Crooner (`crooner`, House 3 placeholder table):** Stage-spotlight red/yellow skin with rounder body, pompadour, bowtie, and oversized microphone. Behavior `"Sing"` (`SingBehavior`): sings a loud wobbly procedural tune (`crooner_sing`); within `8 m` applies camera screen shake, post-process sonic blur (`uBlurAmount` + Low-quality CSS blur fallback), and faster sprint stamina drain (`up to ×1.85`). Hearing `×1.6`, sight `×0.5`, speed `2.8 m/s` walk / `3.9 m/s` chase. Distracted by radio/TV/thrown objects; prolonged silence triggers suspicious `"search the room"` sweep.
+  - **3. The Collector (`collector`, House 4 placeholder table) + Security Camera System (`src/systems/securityCameraSystem.ts`):** Pointed hair-tuft silhouette, cape-like blazer with gold trim, and hand mirror. Behavior `"Display"` (`DisplayBehavior`): sight-first hunter (`90°` vision cone, `18 m` range, spots player torchlight at `2×` = `36 m`, hearing `×0.6`, speed `3.6 m/s`). Integrated `SecurityCameraSystem` (sweeping 3D cameras with detection cones + laser trip-beams): tripping a camera or laser lights up rooms in pulsing crimson (`setRedAlert` + `uRedAlert` shader/vignette + `'camera_alert'` SFX) and sends The Collector straight to the triggered camera.
+  - **4. The Perfectionist (`perfectionist`, House 5 placeholder table):** Crisp white/blue palette with round glasses, sharp vest, and clipboard. Behavior `"Learn"` (`LearnBehavior`): remembers the player's last 3 hiding spots (`recordPlayerHideSpot`) and inspects them first, searches rooms in methodical order, locks open doors behind him (`creatureBolted` requiring key or `2.6 s` hold-to-open), and gains `+4.5 s` bonus search time whenever an inspected hiding spot is empty. Hearing `×1.0`, sight `×1.2`, speed `3.5 m/s`.
+  - **5. The Finale Pair (`house6` school placeholder table):** Configured `houseArchetypeTable.house6 = ['hostess', 'crooner', 'finale_boss']` and `FINALE_PAIR_SPEC` so The Hostess and The Crooner patrol together alongside a swappable `FinaleBossPlaceholderSkin` (`finale_boss`) for future implementation.
+  - **Creature Journal Pages (`src/story/loreNotes.ts`, `storyManager.ts`, `JournalModal.tsx`):** Added 7 Creature Journal entries (including all archetypes + Finale Pair) with names from `names.ts`, 3 lines of lore, and a weakness hint, automatically unlocked on first unobstructed sighting (with locked silhouettes shown until discovered).
+  - **Dev Menu Controls (`src/tsukimidai/main.ts`, `src/App.tsx`):** Added Task 6 Dev panel tools to spawn any archetype or the Finale Pair anywhere (spawning The Collector automatically deploys a 2-camera + laser test rig), force creature AI states (`Sleep / Susp / Inv / Chase / Search / Return`), clear spawned entities, and toggle **Show Senses** (vision cone, hearing ring, A* path, archetype behavior status, cone/range/ear readout).
+  - **Self-Check:**
+    - Headless `npx tsx` verification passed **21/21 checks**: House 2 layout audit `16/16` rooms & `14/14` doors untouched; The Hostess detected `open_door`, `open_drawer`, and `moved_prop`, emitted `hostess_hum` (`0.84`), tidied messes & closed doors behind her, and player hiding with breath held survived inspection; The Crooner triggered `crooner_sing`, screen shake (`0.42`), blur (`0.45`), faster stamina drain (`×1.43` at `4 m`), distraction by thrown object, and silence-triggered room search; The Collector spotted torchlight at `25 m` (`2× = 36 m` range), and `SecurityCameraSystem` laser trip triggered red alert (`0.71`) routing Collector straight to the camera; The Perfectionist tracked `mem:3/3` hiding spots, bolted open doors (`2.6 s` hold), and gained bonus search time (`16.1 s -> 18.6 s`) on empty hiding spots; live `setSkin()` swapping across all 6 `ICreatureSkin` implementations and first-sighting unlock of all 7 Creature Journal entries verified.
+- **Files added/changed:**
+  - `src/config/names.ts`
+  - `src/config/gameConfig.ts`
+  - `src/systems/creatureSkins.ts` (new)
+  - `src/systems/creatureBehaviors.ts` (new)
+  - `src/systems/securityCameraSystem.ts` (new)
+  - `src/systems/creatureVisuals.ts`
+  - `src/systems/creature.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/postProcess.ts`
+  - `src/systems/propInteractionSystem.ts`
+  - `src/tsukimidai/gardenHouse/gardenHouseInteriorScene.ts`
+  - `src/tsukimidai/nobitaHouse/nobitaInteriorScene.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/story/loreNotes.ts`
+  - `src/story/storyManager.ts`
+  - `src/components/JournalModal.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+- **Known issues / Not done (by design):**
+  - Houses 4–6 interiors remain locked chapter stubs until their respective tasks; House 3 (`house3_store`) is now unlocked upon repairing House 2 (`repairProgress >= 2`).
+
+## 2026-12-09 — Task 7: House 3 — The Corner Store (house3_store)
+- **What changed:**
+  - **A. Unlock & Exterior (`src/config/names.ts`, `src/tsukimidai/cornerStore/cornerStoreExterior.ts`, `src/tsukimidai/cornerStore/cornerStoreTextures.ts`, `src/tsukimidai/chunkBuilders.ts`, `src/tsukimidai/world.ts`):**
+    - House 3 (`house3_store`, display name `"The Corner Store"`) unlocks once House 2 is repaired (`repairProgress >= 2`), showing `"Enter"` on its 3 outdoor entrances (side family genkan, front rolling shutter once opened, and rear yard storeroom door) while Houses 4–6 stay locked stubs.
+    - Rebuilt the corner store compound exterior at its existing map plot: Showa striped canvas awning, weathered signboard, vertical drinks vending machine, stackable wooden milk/beer crates outside, recessed corner shopfront shutter (toggleable/synced with indoor crank state), sliding glass entry, upstairs shuttered windows, side genkan entry, and fenced rear yard with back door.
+    - Added Dev `"Compare with REF (H3)"` button in `App.tsx` / `main.ts` locking the camera to the reference framing pose (`getCompareRefCameraPose()`) with a 50% opacity overlay frame.
+  - **B. Three-Level Floor Plan & Navigation (`src/tsukimidai/cornerStore/cornerStoreInteriorScene.ts`, `src/systems/navGrid.ts`):**
+    - Built the `14 × 10 m` two-storey + attic interior following Task 7 clearance rules (`>= 0.9 m` walkways, `>= 1.0 m` doorways, open room centers):
+      - **1F:** Shop Floor (`6 × 5 m` with counter, cash register, 4 shelf rows, freezer chest, drinks fridge, candy rack, walk-in cold-drink fridge zone) -> Storeroom (`4 × 4 m` with crates, high metal shelving, step/stack zone, yard back door) -> Back-of-counter door -> Kitchen/Dining -> Tatami Living (TV, kotatsu table, family altar shelf) -> Side Genkan entrance -> Toilet & Ofuro Bath. Includes full `Shop Floor <-> Storeroom <-> Kitchen/Dining <-> Shop Floor` loop and 3 outdoor exits.
+      - **2F & Attic:** Stairs from hall/living landing -> Gian's Room (locked by `room_key`; bunk, desk, toy shelf/chest), Sibling Room, Parents' Room, Landing with pull-down Attic Ladder -> Attic crawlspace with storage boxes & loose floorboards.
+    - Extended `BuildingNavGrid` with multi-floor stair/attic-ladder linking and verified `auditLayout()` + 10 flush wall switches (`validateWallSwitches()`).
+  - **C. Five Relay Parts, Keys & Interactive Puzzles:**
+    - `part_h3_register` + `store_key` inside the Shop Floor Cash Register (`h3_cash_register`, unlocked via side entrance loop or opening shutter).
+    - `part_h3_freezer` inside the Shop Floor Freezer Chest (`h3_freezer_chest`).
+    - `part_h3_high_shelf` atop the `2.2 m` Storeroom High Shelf (`h3_high_shelf`), reached by pushing & stacking the 3 movable wooden crates (`0.64 m` step-up height per crate tier up to `1.45 m`).
+    - `room_key` at the Tatami Living Family Altar (`h3_family_altar`) unlocking Gian's Room -> `part_h3_toy_chest` inside Gian's Toy Chest (`h3_toy_chest`, triggering an accidental Music Box toggle!).
+    - `part_h3_attic` under the Attic Floorboards (`h3_attic_floorboards`), reached via `h3_attic_ladder_pull` on the 2F Landing.
+    - **Rolling Shutter Crank (`h3_shutter_crank`):** 2.5 s hold action opening the front shutter (unlocking the front exit & outdoor access) while emitting level-10 noise that alerts The Crooner.
+    - **Walk-in Fridge Zone & Hiding:** Walk-in fridge triggers icy breath fog HUD feedback and dampens scent/noise slightly; 9 hiding spots placed across shop, storeroom, living, bath, bedrooms, and attic.
+    - Full persistence (`house3State` in `saveSystem.ts`): persists `shutterOpen`, `atticOpen`, movable `cratePositions`, and portable `radioState`.
+  - **D. The Crooner AI & Reusable Sound Attractor Kit (`src/systems/attractorSystem.ts`, `src/systems/creatureBehaviors.ts`, `src/systems/creature.ts`, `src/systems/audioEngine.ts`):**
+    - The Crooner spawns **Sleeping** in the Parents' Room (`vocalMode: 'crooner_sleep_hum'`, quiet rhythmic snore/hum tell; no automatic wake-up when attractors are off).
+    - Implemented reusable `AttractorManager` supporting indoor/outdoor decibel attractors: portable **Battery Radio** (`E` to place/pick up, `R` to toggle power anywhere indoors/outdoors), **Living Room TV** (`h3_tv`), and **Toy Chest Music Box** (`h3_music_box`). Turning on a sound attractor lures The Crooner room-to-room; when silenced, he enters Suspicious/Room-Search behavior.
+  - **E–G. Lore, Cutscenes & Midpoint Progression (`src/story/loreNotes.ts`, `src/story/loreNoteProps.ts`, `src/story/cutscenes/c3_3_corner_store.json`, `src/story/cutscenes/c5_midpoint.json`, `src/story/storyManager.ts`, `src/components/JournalModal.tsx`, `src/tsukimidai/hubShrineProps.ts`):**
+    - Added 5 House 3 lore notes + `microphone` SVG artifact entry in the Journal.
+    - Added `C3_3` (`c3_3_corner_store.json`) first-entry cutscene and full ~40 s **Midpoint Cutscene `C5`** (`c5_midpoint.json`) upon delivering House 3's 5 relay parts (`repairProgress` -> `3/6`, updating `HubShrineProps` to stage `3/6` and unlocking the hidden Journal page **`"The Wish"`**).
+- **needs ref (Missing Task 7 Visual References — built procedurally until refs are supplied):**
+  - `needs ref`: House 3 front exterior facade & side compound (no Task 7 exterior screenshots attached; only Task 5B Garden House `REF-S1` was present in chat context). Need exact colors, signage typography, awning stripe pattern, shutter framing, vending machine placement, and rear yard fencing/shed layout.
+  - `needs ref`: House 3 Shop Floor interior (counter material, cash register silhouette, 4 shelf row spacing/goods styling, freezer chest, walk-in drinks fridge decals, candy rack).
+  - `needs ref`: House 3 Storeroom & Side Genkan (crate materials, metal shelving proportions, back-of-counter doorway, genkan shoe bench/door frame).
+  - `needs ref`: House 3 Kitchen/Dining & Tatami Living (Showa kitchen fixtures, kotatsu pattern, TV model, family altar placement & props).
+  - `needs ref`: House 3 Toilet & Bath, 2F Landing + Pull-down Attic Ladder, Attic crawlspace, Gian's Room, Sibling Room, and Parents' Room.
+- **Self-Check:**
+  - Headless `npx tsx` verification passed all assertions: exterior compare-REF pose & 3 entrances + shutter sync; House 3 lock/unlock gating (`H1` -> locked, `H2` -> unlocked, `H4` -> locked stub); `auditLayout()` `allPassed: true` across 1F+2F+Attic, `10/10` flush wall switches, `9` hiding spots, walk-in fridge zone detection, 1F loop & 1F→2F→Attic nav links; complete 5-part + 2-key + crate-stack (`1.45 m`) + shutter-crank + 5-lore-note playthrough; Crooner sleeping persistence (10 s quiet), 3-room Battery Radio lure (`3/3` reached/lingered/searched), and breath-hold survival in `3/3` hiding spots; full save/reload hydration and `repairProgress` `3/6` + `C5` + `"The Wish"` hidden Journal unlock.
+  - Final `compile_applet` and `lint_applet` executed after all edits.
+- **Files added/changed:**
+  - `src/config/names.ts`
+  - `src/config/gameConfig.ts`
+  - `src/systems/saveSystem.ts`
+  - `src/systems/gameLoopManager.ts`
+  - `src/systems/attractorSystem.ts` (new)
+  - `src/systems/creatureBehaviors.ts`
+  - `src/systems/creature.ts`
+  - `src/systems/navGrid.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/tsukimidai/cornerStore/cornerStoreTextures.ts` (new)
+  - `src/tsukimidai/cornerStore/cornerStoreExterior.ts` (new)
+  - `src/tsukimidai/cornerStore/cornerStoreInteriorScene.ts` (new)
+  - `src/tsukimidai/chunkBuilders.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/hubShrineProps.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/story/loreNotes.ts`
+  - `src/story/loreNoteProps.ts`
+  - `src/story/cutsceneTypes.ts`
+  - `src/story/cutsceneEngine.ts`
+  - `src/story/storyManager.ts`
+  - `src/story/cutscenes/c3_3_corner_store.json` (new)
+  - `src/story/cutscenes/c5_midpoint.json` (new)
+  - `src/components/JournalModal.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`
+
+## 2026-12-09 — Task 8: House 4 — The Hilltop Mansion (house4_mansion, 7 parts)
+- **What changed:**
+  - **A. Unlock & Exterior (`src/config/names.ts`, `src/tsukimidai/mansion/mansionExterior.ts`, `src/tsukimidai/mansion/mansionTextures.ts`, `src/tsukimidai/chunkBuilders.ts`, `src/tsukimidai/world.ts`):**
+    - House 4 (`house4_mansion`, display name `"The Hilltop Mansion"`) unlocks automatically once House 3 is repaired (`repairProgress >= 3`), showing `"Enter"` on both outdoor entrances (Main Portico & Attached Garage Door) while Houses 5–6 remain locked stubs.
+    - Rebuilt the estate exterior at its existing map plot: two-storey hipped slate-blue roof with darker ridge caps, ashlar stucco & corner quoins facade, front stone perimeter wall with pillared Double Iron Gate, Intercom panel, interactive Mailbox (grants `gate_key` + `Insurance & Security Letter` lore note), Locked Pedestrian Side Gate, Landscaped Garden with Koi Pond + Arched Bridge + Tiered Fountain + 5 animated Koi fish, Japanese Black Pine, 3 Stone Lanterns (Lantern #2 twists open to reveal Part 1 `part_h4_lantern`), Rear Garden Trellis connecting down from the 2F Balcony, Courtyard CCTV dome + Exterior Junction Box, and Dev `"Compare with REF (H4)"` pose + 50% comparison overlay guide.
+  - **B. Three-Level Floor Plan & Navigation (`src/tsukimidai/mansion/mansionInteriorScene.ts`, `src/systems/navGrid.ts`):**
+    - Built the `16 × 11 m` three-level mansion (`BASEMENT` at `-2.85 m`, `1F` at `0.25 m`, `2F` at `3.35 m` + Garden Balcony) plus the `6 × 6 m` attached Garage (`x: 16.16..22.16`):
+      - **1F:** Grand Double-Height Entrance Hall with sweeping staircase + 1F Wash & Toilet, Living Atrium (sofa, reusable Living Room TV attractor, display cabinet), Dining Room (banquet table, china cabinet holding `vault_key_a`), Modern Kitchen with 1F Dumbwaiter Hatch (`dining_key` + 6 s hold-to-hoist), Study (mahogany desk + swinging Secret Bookshelf leading into the Secret Security Room with live 8-camera canvas monitor wall & Keycard Override Console), and Attached Garage (Purple Sedan with glove-box `keycard` & workbench-popped trunk).
+      - **2F:** Mezzanine gallery ring overlooking the Double-Height Living Atrium, Heir's Room (4-Symbol Display Case + gold trophy pedestal holding `vault_key_b`), Guest Room (2F Dumbwaiter reception), Parents' Suite, Trophy Gallery (velvet pedestal, Collector Glass Statue Showcase, 3 laser beams, 20 s lockdown shutter), and Garden Balcony with Trellis drop escape.
+      - **BASEMENT:** Locked behind `dining_key` stairs off Dining; Wine Cellar (oak barrels, wine racks, timed cellar laser) + Two-Key Steel Vault Door requiring both `vault_key_a` and `vault_key_b`.
+    - Verified via `BuildingNavGrid.auditLayout()`: `allPassed: true`, `16/16` rooms reachable across `BASEMENT` + `1F` + `2F`, `14/14` doorways `>= 1.0 m`, `0` narrow passages, and `12/12` flush wall switches `OK`.
+  - **C. Security System (`src/systems/securityCameraSystem.ts`, `src/App.tsx`):**
+    - Implemented 8 panning CCTV cameras (`6 s` sweep, hidden cones toggleable in Dev `"Sec Cones"`, `1.2 s` HUD `CAM LOCK` buildup, `2×` faster when torch is ON, `0.7×` when crouching), 4 laser beams (`crouch_under`, `jump_over`, and `timed` cycling modes), and 20 s pulsing Crimson Red Alert (`alarm_siren` SFX + Gallery Lockdown Shutter).
+    - Wired Garage & Kitchen interior Junction Boxes (`30 s` local camera disable), Exterior Yard Junction (`30 s` porch camera disable), and Security Room Keycard Override Console (`60 s` Cams OFF, `45 s` Lasers OFF, or immediate Gallery Unlock with `25 s` cooldown).
+  - **D. Seven Relay Parts, Five Keys, Locks & 11 Hiding Spots (`src/components/SymbolLockModal.tsx`, `src/systems/saveSystem.ts`):**
+    - 7 Parts: `part_h4_lantern` (Courtyard Stone Lantern #2), `part_h4_trunk` (Purple Sedan Trunk), `part_h4_security` (Secret Security Room), `part_h4_gallery` (2F Trophy Gallery Pedestal), `part_h4_display_case` (Heir's Room 4-Symbol `<SymbolLockModal />` code `Crown · Star · Key · Mirror`), `part_h4_dumbwaiter` (Kitchen Dumbwaiter 6 s hoist to 2F Guest Room), `part_h4_vault` (Basement Two-Key Steel Vault).
+    - 5 Keys: `gate_key`, `keycard`, `dining_key`, `vault_key_a`, `vault_key_b`, plus 11 hiding spots across all 3 levels and full `house4State` save/reload persistence.
+  - **E–H. The Collector AI, Lore Notes, Cutscene `C3_4` & Hub Stage 4/6 (`src/story/cutscenes/c3_4_mansion.json`, `src/story/loreNotes.ts`, `src/story/storyManager.ts`, `src/tsukimidai/hubShrineProps.ts`, `src/components/JournalModal.tsx`, `src/components/DaySummaryModal.tsx`):**
+    - The Collector spawns disguised inside the 2F Trophy Gallery Statue Showcase (`CollectorSkin` + `DisplayBehavior`, `90°` cone, `18 m` range / `36 m` torch range, immediately waking & rushing to any triggered camera/laser alarm).
+    - Added Cutscene `C3_4` on first mansion entry, 5 House 4 lore notes (`Collection Ledger`, `Insurance & Security Letter`, `Birthday Card Crayon Drawing`, `Security Patrol Log`, `Torn Talent Show Invitation`), `"mirror"` Journal artifact icon, Hub Repair Stage `4/6` beacon visual (`hubShrineProps.ts`), and full House 4 Dev controls.
+- **needs ref (Missing Task 8 Visual References — built procedurally until refs are supplied):**
+  - `needs ref`: House 4 exterior facade & compound (no Task 8 screenshots attached; only Task 5B `REF-S1` was in context). Need exact references for hipped roof pitch/slate color, ashlar stucco & corner quoin detailing, 2F balustrade balcony & exterior portico columns, stone perimeter wall/gate pillars/intercom, koi pond shape & bridge, stone lantern proportions, black pine silhouette, and exterior 6×6 garage door/side trim.
+  - `needs ref`: House 4 Ground Floor rooms (Grand Double-Height Entrance Hall & sweeping staircase framing, Living Room sofa/TV/display cabinet, Dining Room banquet table & china cabinet, Modern Kitchen & Dumbwaiter hatch frame, Study desk & swinging bookcase hinge wall, Secret Security Room 8-monitor wall & console, Garage purple sedan & workbench).
+  - `needs ref`: House 4 Upstairs & Balcony (2F Mezzanine balustrades & atrium void, Heir's Room bed/model shelf/4-symbol display case/gold trophy, Guest Room & 2F dumbwaiter hatch, Parents' Suite canopy bed & dresser, Trophy Gallery museum cases, Collector statue showcase, laser emitters & lockdown steel shutter, 2F balcony railing & garden trellis).
+  - `needs ref`: House 4 Basement (stairwell hatch/door, brick Wine Cellar racks & barrels, Steel Two-Key Vault Door & spinning wheel mechanism).
+- **Self-Check:**
+  - Headless `npx tsx` verification passed all assertions: exterior mailbox (`gate_key`), pedestrian gate unlock, stone lantern #2 twist -> `part_h4_lantern`, exterior yard junction (`30 s`), 3-floor `BuildingNavGrid.auditLayout()` (`allPassed: true`, `16/16` rooms reachable, `14/14` doorways passable, `0` narrow passages), `12/12` wall switches `OK` at `0.01 m` wall offset, `11` hiding spots, `8` cameras & `4` lasers, all `7/7` parts & `5/5` keys, `SymbolLockModal` case unlock, `6 s` dumbwaiter hoist, garage/kitchen junction boxes, `20 s` alarm + Gallery lockdown shutter + Collector `DisplayBehavior` wake/redAlert reaction, and full save/reload state round-trip.
+  - Fixed two caught issues during verification: replaced invalid `buildSculptedToilet()` no-arg call in `MansionInteriorScene` with a clean local porcelain toilet group, aligned `registerHidingSpots()` to the exact `HidingSpotDef` contract (`triggerPos`, `cameraPos`, `exitPos`, `baseYaw`, `prompt`), cleared narrow walkways in `Parents' Suite` / `Study` / `Basement Vault` / `Security Room`, and resolved wall-surface center vs face offsets (`halfThick`) so all 12 switches verify `OK` at `0.01 m`.
+- **Files added/changed:**
+  - `src/config/names.ts`
+  - `src/config/gameConfig.ts`
+  - `src/systems/saveSystem.ts`
+  - `src/systems/gameLoopManager.ts`
+  - `src/systems/audioEngine.ts`
+  - `src/systems/securityCameraSystem.ts`
+  - `src/systems/creature.ts`
+  - `src/tsukimidai/mansion/mansionTextures.ts` (new)
+  - `src/tsukimidai/mansion/mansionExterior.ts` (new)
+  - `src/tsukimidai/mansion/mansionInteriorScene.ts` (new)
+  - `src/tsukimidai/chunkBuilders.ts`
+  - `src/tsukimidai/world.ts`
+  - `src/tsukimidai/hubShrineProps.ts`
+  - `src/tsukimidai/main.ts`
+  - `src/story/loreNotes.ts`
+  - `src/story/loreNoteProps.ts`
+  - `src/story/cutsceneTypes.ts`
+  - `src/story/cutsceneEngine.ts`
+  - `src/story/storyManager.ts`
+  - `src/story/cutscenes/c3_4_mansion.json` (new)
+  - `src/components/SymbolLockModal.tsx` (new)
+  - `src/components/JournalModal.tsx`
+  - `src/components/DaySummaryModal.tsx`
+  - `src/App.tsx`
+  - `NOTES.md`

@@ -1,0 +1,200 @@
+{
+  "id": "C5",
+  "title": "The Wish (Midpoint)",
+  "chapterTitle": "Chapter 5: The Wish",
+  "description": "Stage 3/6 lights up the Return Machine at the hill shrine. A hidden cassette clicks on in {survivor}'s younger, trembling voice — revealing the truth behind the wish and the town.",
+  "durationSec": 40.0,
+  "scene": "outdoor",
+  "letterbox": true,
+  "isStub": false,
+  "endPlayerPose": {
+    "x": -14.6,
+    "y": 18.0,
+    "z": -66.9,
+    "yaw": 3.14159,
+    "pitch": 0.0
+  },
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [-13.6, 19.45, -65.2],
+      "lookAt": [-16.6, 19.05, -68.3],
+      "fov": 50,
+      "ease": "easeOut",
+      "splineId": "hub_reveal"
+    },
+    {
+      "t": 6.5,
+      "pos": [-15.2, 19.25, -66.5],
+      "lookAt": [-16.6, 19.1, -68.3],
+      "fov": 42,
+      "ease": "easeInOut",
+      "splineId": "hub_reveal"
+    },
+    {
+      "t": 14.0,
+      "pos": [-15.9, 19.18, -67.15],
+      "lookAt": [-16.6, 19.15, -68.3],
+      "fov": 36,
+      "ease": "easeInOut",
+      "splineId": "hub_reveal"
+    },
+    {
+      "t": 22.0,
+      "pos": [-15.7, 19.12, -67.35],
+      "lookAt": [-16.6, 19.05, -68.3],
+      "fov": 34,
+      "ease": "linear"
+    },
+    {
+      "t": 27.6,
+      "pos": [-15.85, 19.22, -67.45],
+      "lookAt": [-14.2, 19.18, -65.6],
+      "fov": 44,
+      "ease": "cut"
+    },
+    {
+      "t": 34.5,
+      "pos": [-15.35, 19.24, -67.05],
+      "lookAt": [-14.2, 19.2, -65.6],
+      "fov": 38,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 39.5,
+      "pos": [-14.6, 19.35, -66.9],
+      "lookAt": [-15.2, 19.1, -68.3],
+      "fov": 56,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [
+    {
+      "id": "player",
+      "keys": [
+        { "t": 0.0, "pos": [-15.35, 18.0, -67.1], "anim": "idle", "visible": true, "faceAt": [-16.6, 19.0, -68.3] },
+        { "t": 26.8, "pos": [-15.35, 18.0, -67.1], "anim": "look", "visible": true, "faceAt": [-16.6, 19.0, -68.3] },
+        { "t": 27.8, "pos": [-15.35, 18.0, -67.1], "anim": "startled", "visible": true, "faceAt": [-14.2, 19.1, -65.6] },
+        { "t": 38.5, "pos": [-15.35, 18.0, -67.1], "anim": "idle", "visible": true, "faceAt": [-14.2, 19.1, -65.6] }
+      ]
+    },
+    {
+      "id": "survivor",
+      "keys": [
+        { "t": 0.0, "pos": [-14.2, 18.0, -65.6], "anim": "idle", "visible": false, "faceAt": [-15.35, 19.0, -67.1] },
+        { "t": 27.4, "pos": [-14.2, 18.0, -65.6], "anim": "idle", "visible": true, "faceAt": [-15.35, 19.0, -67.1] },
+        { "t": 38.5, "pos": [-14.2, 18.0, -65.6], "anim": "look", "visible": true, "faceAt": [-15.35, 19.0, -67.1] }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "id": "c5_tape_1",
+      "t": 4.2,
+      "duration": 4.6,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor} (Cassette · younger, trembling)",
+      "speakerColor": "#93c5fd",
+      "text": "If you're hearing this, I got it wrong..."
+    },
+    {
+      "id": "c5_tape_static",
+      "t": 9.1,
+      "duration": 2.4,
+      "speakerKey": "announcement",
+      "speakerLabel": "CASSETTE TAPE",
+      "speakerColor": "#94a3b8",
+      "text": "[Static]"
+    },
+    {
+      "id": "c5_tape_2",
+      "t": 12.0,
+      "duration": 4.8,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor} (Cassette · younger, trembling)",
+      "speakerColor": "#93c5fd",
+      "text": "It heard me. That's why they smile..."
+    },
+    {
+      "id": "c5_tape_pause",
+      "t": 17.2,
+      "duration": 3.0,
+      "speakerKey": "announcement",
+      "speakerLabel": "CASSETTE TAPE",
+      "speakerColor": "#94a3b8",
+      "text": "[Long pause]"
+    },
+    {
+      "id": "c5_tape_3",
+      "t": 20.6,
+      "duration": 6.4,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor} (Cassette · younger, trembling)",
+      "speakerColor": "#93c5fd",
+      "text": "The return machine will end it... and with the town, whatever remembers me."
+    },
+    {
+      "id": "c5_haru_dark",
+      "t": 29.2,
+      "duration": 5.2,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#7dd3fc",
+      "text": "I was going to tell you."
+    }
+  ],
+  "audioCues": [
+    { "t": 0.4, "musicLayer": "tension", "sfx": "part_attach", "volume": 0.95 },
+    { "t": 3.2, "sfx": "cassette_click", "volume": 0.95 },
+    { "t": 9.1, "sfx": "cassette_static", "volume": 0.9 },
+    { "t": 17.2, "musicLayer": "silence" },
+    { "t": 27.2, "sfx": "cassette_click", "volume": 0.95 },
+    { "t": 27.6, "sfx": "wood_creak", "volume": 0.7 }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#090b10" },
+    { "t": 1.4, "alpha": 0.0, "color": "#090b10" },
+    { "t": 27.1, "alpha": 0.0, "color": "#06080d" },
+    { "t": 27.5, "alpha": 0.65, "color": "#06080d" },
+    { "t": 28.2, "alpha": 0.0, "color": "#06080d" },
+    { "t": 35.0, "alpha": 0.0, "color": "#06080d" },
+    { "t": 38.8, "alpha": 1.0, "color": "#06080d" },
+    { "t": 40.0, "alpha": 0.0, "color": "#06080d" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "dusk",
+      "skyTop": "#162135",
+      "skyBottom": "#3c324a",
+      "fogColor": "#262538",
+      "sunColor": "#c9a0ff",
+      "sunIntensity": 0.65,
+      "ambientIntensity": 0.36
+    },
+    {
+      "t": 27.5,
+      "phase": "night",
+      "skyTop": "#05070d",
+      "skyBottom": "#111624",
+      "fogColor": "#0b0e18",
+      "sunColor": "#637ba8",
+      "sunIntensity": 0.25,
+      "ambientIntensity": 0.16
+    }
+  ],
+  "titleCards": [
+    {
+      "t": 35.4,
+      "duration": 3.4,
+      "eyebrow": "Hidden Journal Page Unlocked",
+      "title": "The Wish",
+      "subtitle": "Decide what to do. Continue to the next house.",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 35.2, "kind": "set_flag", "flag": "midpoint_seen" },
+    { "t": 35.2, "kind": "set_objective", "objective": "Decide what to do. Continue to the next house." }
+  ]
+}

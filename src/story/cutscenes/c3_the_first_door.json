@@ -1,0 +1,93 @@
+{
+  "id": "C3",
+  "title": "The First Door",
+  "chapterTitle": "House 1",
+  "description": "First step inside House 1. Shoes lined up, a family photo with a {mascot} doll, a ticking clock, and a creak.",
+  "durationSec": 20.0,
+  "scene": "house1",
+  "letterbox": true,
+  "endPlayerPose": {
+    "x": 6.1,
+    "y": 0.0,
+    "z": 1.05,
+    "yaw": 0.0,
+    "pitch": -0.02
+  },
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [6.1, 1.25, 0.55],
+      "lookAt": [6.05, 0.45, 2.25],
+      "fov": 58,
+      "ease": "easeOut"
+    },
+    {
+      "t": 5.0,
+      "pos": [6.15, 0.78, 1.25],
+      "lookAt": [5.85, 0.14, 1.95],
+      "fov": 46,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 10.0,
+      "pos": [6.36, 1.18, 1.02],
+      "lookAt": [6.92, 1.15, 0.76],
+      "fov": 38,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 14.5,
+      "pos": [6.15, 1.38, 1.75],
+      "lookAt": [4.9, 1.25, 5.2],
+      "fov": 62,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 19.6,
+      "pos": [6.1, 1.34, 1.05],
+      "lookAt": [6.1, 1.28, 3.6],
+      "fov": 76,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [],
+  "subtitles": [
+    {
+      "id": "c3_ren_1",
+      "t": 12.2,
+      "duration": 4.2,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "Don't wake it. Find the parts.",
+      "innerVoice": true
+    }
+  ],
+  "audioCues": [
+    { "t": 0.1, "musicLayer": "silence", "sfx": "door_slide", "volume": 0.75 },
+    { "t": 5.4, "sfx": "clock_tick_loud", "volume": 0.9 },
+    { "t": 9.8, "sfx": "wood_creak", "volume": 0.85 },
+    { "t": 12.0, "musicLayer": "tension" }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 1.2, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 18.8, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 19.5, "alpha": 0.45, "color": "#0d0f14" },
+    { "t": 20.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "titleCards": [
+    {
+      "t": 15.6,
+      "duration": 3.4,
+      "eyebrow": "Chapter 3",
+      "title": "House 1",
+      "subtitle": "Stay quiet. Keep your distance.",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 19.2, "kind": "set_flag", "flag": "entered_house1" },
+    { "t": 19.2, "kind": "set_objective", "objective": "Search House 1 for parts." }
+  ]
+}

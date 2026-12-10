@@ -1,0 +1,105 @@
+{
+  "id": "C3_4",
+  "title": "The Hilltop Mansion",
+  "chapterTitle": "House 4",
+  "description": "Spotless chandelier light spills over an untouched marble entrance hall and gleaming velvet trophy gallery, where security cameras sweep quietly across pristine glass cases.",
+  "durationSec": 20.0,
+  "scene": "house4",
+  "letterbox": true,
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [11.7, 1.9, 14.8],
+      "lookAt": [11.7, 2.5, 10.5],
+      "fov": 56,
+      "ease": "easeOut",
+      "splineId": "mansion_sweep"
+    },
+    {
+      "t": 5.2,
+      "pos": [10.8, 4.3, 12.8],
+      "lookAt": [8.6, 4.4, 11.5],
+      "fov": 52,
+      "ease": "easeInOut",
+      "splineId": "mansion_sweep"
+    },
+    {
+      "t": 10.2,
+      "pos": [6.4, 4.75, 12.6],
+      "lookAt": [4.0, 4.5, 13.5],
+      "fov": 44,
+      "ease": "easeInOut",
+      "splineId": "mansion_sweep"
+    },
+    {
+      "t": 15.0,
+      "pos": [5.6, 4.75, 11.8],
+      "lookAt": [4.0, 4.7, 13.5],
+      "fov": 40,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 19.6,
+      "pos": [11.7, 1.65, 14.4],
+      "lookAt": [11.7, 1.6, 11.5],
+      "fov": 58,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [],
+  "subtitles": [
+    {
+      "id": "c3_4_player_1",
+      "t": 11.4,
+      "duration": 6.4,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "It's like a showroom. Everything perfect. Nothing used.",
+      "innerVoice": true
+    }
+  ],
+  "audioCues": [
+    { "t": 0.3, "musicLayer": "calm", "sfx": "door_open", "volume": 0.75 },
+    { "t": 5.5, "sfx": "security_hum", "volume": 0.55 },
+    { "t": 10.8, "sfx": "camera_chirp", "volume": 0.65 },
+    { "t": 15.4, "musicLayer": "tension", "sfx": "security_hum", "volume": 0.48 }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#0e1116" },
+    { "t": 1.2, "alpha": 0.0, "color": "#0e1116" },
+    { "t": 18.6, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 19.5, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 20.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "day",
+      "sunColor": "#ffe9b8",
+      "sunIntensity": 1.45,
+      "ambientIntensity": 0.65
+    },
+    {
+      "t": 14.0,
+      "phase": "dusk",
+      "sunColor": "#f4b97c",
+      "sunIntensity": 1.05,
+      "ambientIntensity": 0.48
+    }
+  ],
+  "titleCards": [
+    {
+      "t": 15.8,
+      "duration": 3.4,
+      "eyebrow": "Chapter 4 · House 4",
+      "title": "The Hilltop Mansion",
+      "subtitle": "Find the parts (0/7)",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 19.4, "kind": "set_flag", "flag": "entered_house4" },
+    { "t": 19.4, "kind": "set_objective", "objective": "Find the parts (0/7)" }
+  ]
+}

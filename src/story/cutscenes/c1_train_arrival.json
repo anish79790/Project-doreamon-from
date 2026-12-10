@@ -1,0 +1,206 @@
+{
+  "id": "C1",
+  "title": "Train Arrival",
+  "chapterTitle": "Chapter 1: The Last Train",
+  "description": "6:12 PM golden hour. The last local train rolls into an eerily quiet station.",
+  "durationSec": 35.0,
+  "scene": "outdoor",
+  "letterbox": true,
+  "endPlayerPose": {
+    "x": -29.2,
+    "z": -25.5,
+    "yaw": 0.65,
+    "pitch": -0.02
+  },
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [-39.72, 2.08, 8.6],
+      "lookAt": [-20.0, 2.75, -6.0],
+      "fov": 66,
+      "ease": "linear",
+      "splineId": "train_window"
+    },
+    {
+      "t": 3.5,
+      "pos": [-39.72, 2.08, -3.4],
+      "lookAt": [-18.0, 2.65, -16.5],
+      "fov": 66,
+      "ease": "linear",
+      "splineId": "train_window"
+    },
+    {
+      "t": 6.8,
+      "pos": [-39.72, 2.08, -14.7],
+      "lookAt": [-22.0, 2.45, -24.0],
+      "fov": 64,
+      "ease": "easeOut",
+      "splineId": "train_window"
+    },
+    {
+      "t": 7.0,
+      "pos": [-30.6, 2.35, -31.8],
+      "lookAt": [-38.2, 1.95, -23.0],
+      "fov": 56,
+      "ease": "cut"
+    },
+    {
+      "t": 12.2,
+      "pos": [-31.2, 2.15, -29.2],
+      "lookAt": [-38.0, 1.95, -25.5],
+      "fov": 56,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 12.4,
+      "pos": [-39.15, 2.08, -25.5],
+      "lookAt": [-30.0, 1.85, -25.5],
+      "fov": 70,
+      "ease": "cut"
+    },
+    {
+      "t": 16.5,
+      "pos": [-33.2, 2.05, -25.5],
+      "lookAt": [-29.0, 1.95, -26.5],
+      "fov": 70,
+      "ease": "easeOut"
+    },
+    {
+      "t": 20.5,
+      "pos": [-30.6, 1.52, -25.5],
+      "lookAt": [-36.8, 1.65, -48.0],
+      "fov": 64,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 24.0,
+      "pos": [-30.2, 1.58, -25.2],
+      "lookAt": [-31.2, 2.75, -24.4],
+      "fov": 54,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 27.6,
+      "pos": [-29.6, 1.65, -25.6],
+      "lookAt": [-18.0, 2.2, -30.0],
+      "fov": 66,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 33.8,
+      "pos": [-29.2, 1.75, -25.5],
+      "lookAt": [-10.0, 17.5, -69.0],
+      "fov": 52,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 35.0,
+      "pos": [-29.2, 1.52, -25.5],
+      "lookAt": [-10.0, 16.0, -69.0],
+      "fov": 74,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [
+    {
+      "id": "train",
+      "keys": [
+        { "t": 0.0, "pos": [-39.2, 0.0, 10.0], "yaw": 0, "anim": "walk", "visible": true },
+        { "t": 7.0, "pos": [-39.2, 0.0, -14.0], "yaw": 0, "anim": "walk", "visible": true },
+        { "t": 11.4, "pos": [-39.2, 0.0, -25.5], "yaw": 0, "anim": "idle", "visible": true },
+        { "t": 12.2, "pos": [-39.2, 0.0, -25.5], "yaw": 0, "anim": "startled", "visible": true },
+        { "t": 16.4, "pos": [-39.2, 0.0, -25.5], "yaw": 0, "anim": "idle", "visible": true },
+        { "t": 23.0, "pos": [-39.2, 0.0, -96.0], "yaw": 0, "anim": "walk", "visible": true },
+        { "t": 24.0, "pos": [-39.2, 0.0, -110.0], "yaw": 0, "anim": "idle", "visible": false }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "id": "c1_pa",
+      "t": 8.4,
+      "duration": 4.2,
+      "speakerKey": "announcement",
+      "speakerLabel": "Station PA",
+      "speakerColor": "#93c5fd",
+      "text": "This is the last stop. Service ends tonight."
+    },
+    {
+      "id": "c1_ren_1",
+      "t": 24.4,
+      "duration": 4.0,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "{survivor}'s letter said to reach the hill before dark.",
+      "innerVoice": true
+    },
+    {
+      "id": "c1_ren_2",
+      "t": 28.8,
+      "duration": 3.8,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "Why is nobody here?",
+      "innerVoice": true
+    }
+  ],
+  "audioCues": [
+    { "t": 0.1, "musicLayer": "calm", "sfx": "train_pass", "volume": 0.9 },
+    { "t": 7.6, "sfx": "station_chime", "volume": 1.0 },
+    { "t": 12.2, "sfx": "door_chime_train", "volume": 0.9 },
+    { "t": 14.0, "sfx": "footstep_concrete", "volume": 0.7 },
+    { "t": 14.8, "sfx": "footstep_concrete", "volume": 0.7 },
+    { "t": 16.8, "sfx": "train_depart", "volume": 0.95 },
+    { "t": 21.4, "sfx": "lamp_flicker", "volume": 0.9 },
+    { "t": 23.8, "sfx": "wood_creak", "volume": 0.45 },
+    { "t": 29.8, "musicLayer": "tension" }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 1.6, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 33.4, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 34.4, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 35.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "dusk",
+      "skyBottom": "#e59668",
+      "fogColor": "#df966d",
+      "sunColor": "#ffbe7a",
+      "sunIntensity": 1.15,
+      "ambientIntensity": 0.54
+    },
+    {
+      "t": 22.0,
+      "phase": "dusk",
+      "skyBottom": "#c77d5c",
+      "fogColor": "#be7a5e",
+      "sunColor": "#f49862",
+      "sunIntensity": 0.92,
+      "ambientIntensity": 0.46
+    }
+  ],
+  "shakes": [
+    { "t": 0.2, "duration": 6.4, "intensity": 0.012 },
+    { "t": 17.0, "duration": 3.5, "intensity": 0.01 }
+  ],
+  "titleCards": [
+    {
+      "t": 2.4,
+      "duration": 4.0,
+      "eyebrow": "Chapter 1 · The Last Train",
+      "title": "{town} — 6:12 PM",
+      "subtitle": "Last local inbound from the valley",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 21.4, "kind": "lamp_flicker" },
+    { "t": 34.0, "kind": "set_flag", "flag": "c1_arrived" },
+    { "t": 34.0, "kind": "set_objective", "objective": "Go to the hill shrine." }
+  ]
+}

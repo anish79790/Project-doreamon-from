@@ -1,0 +1,246 @@
+{
+  "id": "C2",
+  "title": "The Hill",
+  "chapterTitle": "Chapter 2: The Quiet Town",
+  "description": "Golden-to-blue light at Urayama Shrine. {survivor} explains what happened to {town} and hands over the torch.",
+  "durationSec": 50.0,
+  "scene": "outdoor",
+  "letterbox": true,
+  "endPlayerPose": {
+    "x": -14.6,
+    "z": -66.9,
+    "yaw": 3.14,
+    "pitch": -0.04
+  },
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [-11.8, 19.65, -64.4],
+      "lookAt": [-15.8, 18.85, -68.2],
+      "fov": 56,
+      "ease": "easeOut"
+    },
+    {
+      "t": 5.5,
+      "pos": [-13.6, 19.35, -65.9],
+      "lookAt": [-15.8, 18.95, -68.2],
+      "fov": 52,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 12.0,
+      "pos": [-15.6, 19.32, -65.4],
+      "lookAt": [-14.2, 19.0, -68.0],
+      "fov": 54,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 16.5,
+      "pos": [-12.0, 20.6, -64.6],
+      "lookAt": [12.0, 5.5, -18.0],
+      "fov": 62,
+      "ease": "easeInOut",
+      "splineId": "town_pan"
+    },
+    {
+      "t": 24.5,
+      "pos": [-9.6, 20.8, -65.2],
+      "lookAt": [30.0, 4.5, 16.0],
+      "fov": 60,
+      "ease": "easeInOut",
+      "splineId": "town_pan"
+    },
+    {
+      "t": 31.0,
+      "pos": [-15.2, 19.15, -66.8],
+      "lookAt": [-16.6, 18.85, -68.3],
+      "fov": 44,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 36.2,
+      "pos": [-15.5, 19.1, -67.1],
+      "lookAt": [-16.6, 18.92, -68.3],
+      "fov": 40,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 36.6,
+      "pos": [-13.8, 19.25, -66.3],
+      "lookAt": [-15.1, 19.05, -67.8],
+      "fov": 50,
+      "ease": "cut"
+    },
+    {
+      "t": 44.5,
+      "pos": [-13.9, 19.22, -66.5],
+      "lookAt": [-15.1, 19.08, -67.8],
+      "fov": 48,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 49.6,
+      "pos": [-14.6, 19.48, -66.9],
+      "lookAt": [-14.6, 19.3, -69.5],
+      "fov": 70,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [
+    {
+      "id": "survivor",
+      "keys": [
+        { "t": 0.0, "pos": [-15.75, 18.04, -68.1], "yaw": 0.7, "anim": "sit", "visible": true },
+        { "t": 2.4, "pos": [-15.75, 18.04, -68.1], "yaw": 0.55, "anim": "startled", "visible": true },
+        { "t": 4.2, "pos": [-15.5, 18.04, -67.9], "yaw": 0.45, "anim": "idle", "visible": true },
+        { "t": 15.8, "pos": [-14.8, 18.04, -67.6], "yaw": 2.4, "anim": "look", "visible": true },
+        { "t": 30.8, "pos": [-15.5, 18.04, -67.9], "yaw": -1.2, "anim": "look", "visible": true },
+        { "t": 36.4, "pos": [-15.15, 18.04, -67.7], "yaw": 0.35, "anim": "hand_torch", "visible": true },
+        { "t": 43.2, "pos": [-15.15, 18.04, -67.7], "yaw": 0.35, "anim": "idle", "visible": true }
+      ]
+    },
+    {
+      "id": "player",
+      "keys": [
+        { "t": 0.0, "pos": [-13.4, 18.04, -65.2], "yaw": -2.5, "anim": "walk", "visible": true },
+        { "t": 3.4, "pos": [-14.5, 18.04, -66.6], "yaw": -2.6, "anim": "idle", "visible": true },
+        { "t": 16.0, "pos": [-14.3, 18.04, -66.6], "yaw": 0.6, "anim": "look", "visible": true },
+        { "t": 31.0, "pos": [-14.6, 18.04, -66.8], "yaw": -2.35, "anim": "idle", "visible": true },
+        { "t": 48.0, "pos": [-14.6, 18.04, -66.8], "yaw": -2.35, "anim": "idle", "visible": false }
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "id": "c2_1",
+      "t": 3.2,
+      "duration": 3.8,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "You came. I didn't think you would."
+    },
+    {
+      "id": "c2_2",
+      "t": 7.4,
+      "duration": 3.8,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "Your letter said hurry. Where is everyone?"
+    },
+    {
+      "id": "c2_3",
+      "t": 11.6,
+      "duration": 3.6,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "Gone. Or changed."
+    },
+    {
+      "id": "c2_4",
+      "t": 16.4,
+      "duration": 6.4,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "Three weeks ago {mascot}'s wonder machine overloaded. The helpers kept smiling. They still do."
+    },
+    {
+      "id": "c2_5",
+      "t": 23.4,
+      "duration": 6.2,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "Now they sleep inside the houses by day, and they walk the streets at night."
+    },
+    {
+      "id": "c2_6",
+      "t": 30.8,
+      "duration": 5.4,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "This can restart the train. It needs six sets of parts, one in each house."
+    },
+    {
+      "id": "c2_7",
+      "t": 36.8,
+      "duration": 4.8,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "Quiet keeps them asleep. And be back before the second bell."
+    },
+    {
+      "id": "c2_8",
+      "t": 42.0,
+      "duration": 2.6,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "And if I'm not?"
+    },
+    {
+      "id": "c2_9",
+      "t": 44.9,
+      "duration": 3.4,
+      "speakerKey": "survivor",
+      "speakerLabel": "{survivor}",
+      "speakerColor": "#86efac",
+      "text": "...Then don't be."
+    }
+  ],
+  "audioCues": [
+    { "t": 0.1, "musicLayer": "calm" },
+    { "t": 2.3, "sfx": "prop_knock_soft", "volume": 0.65 },
+    { "t": 16.0, "musicLayer": "tension" },
+    { "t": 36.6, "sfx": "flashlight", "volume": 0.85 },
+    { "t": 44.8, "musicLayer": "silence" }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 1.1, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 48.2, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 49.3, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 50.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "dusk",
+      "skyBottom": "#df8f63",
+      "fogColor": "#d78b62",
+      "sunColor": "#ffbb74",
+      "sunIntensity": 1.4,
+      "ambientIntensity": 0.82
+    },
+    {
+      "t": 25.0,
+      "phase": "dusk",
+      "skyBottom": "#62739e",
+      "fogColor": "#57678f",
+      "sunColor": "#9ab3e8",
+      "sunIntensity": 0.72,
+      "ambientIntensity": 0.58
+    }
+  ],
+  "titleCards": [
+    {
+      "t": 0.9,
+      "duration": 2.6,
+      "eyebrow": "Chapter 2",
+      "title": "The Hill",
+      "subtitle": "Urayama Shrine",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 36.8, "kind": "unlock_torch" },
+    { "t": 48.6, "kind": "unlock_tutorials" },
+    { "t": 48.6, "kind": "set_flag", "flag": "met_haru" },
+    { "t": 48.6, "kind": "set_objective", "objective": "Go to the first house." }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "C3_3",
+  "title": "The Corner Store",
+  "chapterTitle": "House 3",
+  "description": "Golden shop light filters across labeled shelves covered in smiley price tags, a warped battery radio crackles on the counter, and a shop door bell chimes into the silence.",
+  "durationSec": 20.0,
+  "scene": "house3",
+  "letterbox": true,
+  "cameraKeys": [
+    {
+      "t": 0.0,
+      "pos": [12.1, 1.55, 2.2],
+      "lookAt": [8.6, 1.35, 3.8],
+      "fov": 52,
+      "ease": "easeOut",
+      "splineId": "store_push"
+    },
+    {
+      "t": 4.8,
+      "pos": [4.9, 1.48, 3.9],
+      "lookAt": [2.7, 1.25, 1.8],
+      "fov": 48,
+      "ease": "easeInOut",
+      "splineId": "store_push"
+    },
+    {
+      "t": 9.8,
+      "pos": [2.75, 1.35, 2.85],
+      "lookAt": [1.88, 1.18, 1.8],
+      "fov": 40,
+      "ease": "easeInOut",
+      "splineId": "store_push"
+    },
+    {
+      "t": 14.5,
+      "pos": [2.45, 1.34, 4.15],
+      "lookAt": [1.55, 1.1, 3.48],
+      "fov": 42,
+      "ease": "easeInOut"
+    },
+    {
+      "t": 19.6,
+      "pos": [12.15, 1.45, 2.05],
+      "lookAt": [10.4, 1.35, 2.6],
+      "fov": 58,
+      "ease": "easeOut"
+    }
+  ],
+  "actors": [],
+  "subtitles": [
+    {
+      "id": "c3_3_ren_1",
+      "t": 11.8,
+      "duration": 6.2,
+      "speakerKey": "player",
+      "speakerLabel": "{player}",
+      "speakerColor": "#fde68a",
+      "text": "Everything is still labeled... like it's waiting for customers.",
+      "innerVoice": true
+    }
+  ],
+  "audioCues": [
+    { "t": 0.3, "musicLayer": "calm", "sfx": "door_bell_shop", "volume": 0.85 },
+    { "t": 5.4, "sfx": "wood_creak", "volume": 0.65 },
+    { "t": 10.6, "sfx": "radio_warped", "volume": 0.82 },
+    { "t": 15.2, "musicLayer": "tension", "sfx": "door_bell_shop", "volume": 0.55 }
+  ],
+  "fades": [
+    { "t": 0.0, "alpha": 1.0, "color": "#1a140d" },
+    { "t": 1.2, "alpha": 0.0, "color": "#1a140d" },
+    { "t": 18.6, "alpha": 0.0, "color": "#0d0f14" },
+    { "t": 19.5, "alpha": 1.0, "color": "#0d0f14" },
+    { "t": 20.0, "alpha": 0.0, "color": "#0d0f14" }
+  ],
+  "lightOverrides": [
+    {
+      "t": 0.0,
+      "phase": "day",
+      "sunColor": "#ffcf78",
+      "sunIntensity": 1.45,
+      "ambientIntensity": 0.68
+    },
+    {
+      "t": 14.0,
+      "phase": "dusk",
+      "sunColor": "#f4a45a",
+      "sunIntensity": 1.05,
+      "ambientIntensity": 0.5
+    }
+  ],
+  "titleCards": [
+    {
+      "t": 15.8,
+      "duration": 3.4,
+      "eyebrow": "Chapter 4 · House 3",
+      "title": "The Corner Store",
+      "subtitle": "Find the parts (0/5)",
+      "playSound": true
+    }
+  ],
+  "events": [
+    { "t": 19.4, "kind": "set_flag", "flag": "entered_house3" },
+    { "t": 19.4, "kind": "set_objective", "objective": "Find the parts (0/5)" }
+  ]
+}

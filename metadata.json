@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Nobita’s World: Open Adventure",
+  "description": "Explore Nobita’s house in a GTA-style open world with a minimap, health bar, and immersive landscape controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
